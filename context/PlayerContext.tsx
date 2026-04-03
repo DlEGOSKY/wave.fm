@@ -42,6 +42,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_WAVE', payload: wave })
     dispatch({ type: 'SET_QUEUE', payload: queue })
     if (queue.length > 0) {
+      // SET_TRACK busca el índice en la cola — como acabamos de setear la cola,
+      // el índice se calculará correctamente como 0
       dispatch({ type: 'SET_TRACK', payload: queue[0] })
       dispatch({ type: 'SET_PLAYING', payload: true })
     }

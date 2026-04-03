@@ -1,10 +1,11 @@
 // === context/playerReducer.ts ===
-// ACTUALIZADO — lógica de NEXT/PREV robusta con índice explícito
+// ACTUALIZADO — usa currentIndex explícito para navegación robusta
 
 import { PlayerState, PlayerAction } from '@/types/wave'
 
 export const initialPlayerState: PlayerState = {
   currentTrack: null,
+  currentIndex: -1,
   queue: [],
   isPlaying: false,
   volume: 80,
@@ -17,11 +18,21 @@ export const initialPlayerState: PlayerState = {
 
 export function playerReducer(state: PlayerState, action: PlayerAction): PlayerState {
   switch (action.type) {
-    case 'SET_TRACK':
-      return { ...state, currentTrack: action.payload, currentTime: 0, duration: 0 }
+
+    case 'SET_TRACK': {
+      // Busca el índice del track en la cola al asignarlo
+      const idx = state.queue.findIndex(t => t.id === action.payload.id)
+      return {
+        ...state,
+        currentTrack: action.payload,
+        currentIndex: idx >= 0 ? idx : state.currentIndex,
+        currentTime: 0,
+        duration: 0,
+      }
+    }
 
     case 'SET_QUEUE':
-      return { ...state, queue: action.payload }
+      return { ...state, queue: action.payload, currentIndex: -1 }
 
     case 'APPEND_QUEUE':
       return { ...state, queue: [...state.queue, ...action.payload] }
@@ -50,20 +61,17 @@ export function playerReducer(state: PlayerState, action: PlayerAction): PlayerS
     case 'NEXT_TRACK': {
       if (state.queue.length === 0) return state
 
-      // Buscar índice actual — si no se encuentra, empezar desde 0
-      const idx = state.currentTrack
-        ? state.queue.findIndex(t => t.id === state.currentTrack!.id)
-        : -1
-
-      const nextIdx = idx + 1
+      // Usa currentIndex directamente — no busca por ID
+      const nextIdx = state.currentIndex + 1
       if (nextIdx >= state.queue.length) {
-        // Cola terminada — quedarse en el último track sin romper
+        // Cola terminada
         return { ...state, isPlaying: false, isLoading: false }
       }
 
       return {
         ...state,
         currentTrack: state.queue[nextIdx],
+        currentIndex: nextIdx,
         currentTime: 0,
         duration: 0,
         isLoading: true,
@@ -74,19 +82,16 @@ export function playerReducer(state: PlayerState, action: PlayerAction): PlayerS
     case 'PREV_TRACK': {
       if (state.queue.length === 0) return state
 
-      const idx = state.currentTrack
-        ? state.queue.findIndex(t => t.id === state.currentTrack!.id)
-        : -1
-
-      // Si llevamos más de 3 segundos, volver al inicio del track actual
-      if (state.currentTime > 3 || idx <= 0) {
+      // Si lleva más de 3s, vuelve al inicio del track actual (seekTo lo maneja el hook)
+      if (state.currentTime > 3 || state.currentIndex <= 0) {
         return { ...state, currentTime: 0 }
       }
 
-      const prevIdx = idx - 1
+      const prevIdx = state.currentIndex - 1
       return {
         ...state,
         currentTrack: state.queue[prevIdx],
+        currentIndex: prevIdx,
         currentTime: 0,
         duration: 0,
         isLoading: true,

@@ -32,6 +32,7 @@ export interface Wave {
 // Estado global del player — vive en PlayerContext
 export interface PlayerState {
   currentTrack: Track | null
+  currentIndex: number   // índice explícito en la cola — evita buscar por ID
   queue: Track[]
   isPlaying: boolean
   volume: number        // 0-100

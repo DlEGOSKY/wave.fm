@@ -37,9 +37,7 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
     dispatch({ type: 'SET_PLAYING', payload: true })
   }
 
-  const currentIndex = currentTrack
-    ? queue.findIndex(t => t.id === currentTrack.id)
-    : -1
+  const currentIndex = state.currentIndex
 
   return (
     <AnimatePresence>

@@ -13,10 +13,8 @@ export function usePlayerState() {
   return useMemo(() => {
     const { currentTrack, queue, activeWave, currentTime, duration, isPlaying } = state
 
-    // Índice del track actual en la cola
-    const currentIndex = currentTrack
-      ? queue.findIndex((t) => t.id === currentTrack.id)
-      : -1
+    // Índice del track actual — viene del estado directamente
+    const currentIndex = state.currentIndex
 
     // Si hay track anterior disponible
     const hasPrev = currentIndex > 0
