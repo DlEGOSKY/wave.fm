@@ -44,11 +44,7 @@ export const metadata: Metadata = {
   description: 'No eliges canciones. Entras a una wave. Música continua por mood y energía.',
   keywords: ['música', 'waves', 'lo-fi', 'mood music', 'playlist'],
   manifest: '/manifest.webmanifest',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Wave.fm',
-  },
+
   openGraph: {
     title: 'Wave.fm',
     description: 'Find your wave.',

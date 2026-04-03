@@ -1,7 +1,5 @@
 // === hooks/useLyrics.ts ===
-// Obtiene letras del track actual desde /api/lyrics.
-// Parsea el título del video para extraer artista y canción.
-// Muchos títulos de YouTube tienen el formato "Canción - Artista" o "Artista - Canción".
+// ACTUALIZADO — parser más robusto para títulos de YouTube
 
 'use client'
 
@@ -14,44 +12,63 @@ interface LyricsState {
   error: string | null
 }
 
-// Intenta extraer artista y canción del título de YouTube.
-// Formatos comunes:
-//   "Gasolina - Daddy Yankee"
-//   "Daddy Yankee - Gasolina (Video Oficial)"
-//   "Daddy Yankee Ft. Someone - Canción"
-function parseTrackInfo(track: Track): { artist: string; title: string } {
-  const channel = track.channel
+function cleanText(text: string): string {
+  return text
+    .replace(/\(.*?\)/g, '')     // quita (Video Oficial), (Lyrics), (Official Audio)
+    .replace(/\[.*?\]/g, '')     // quita [HD], [Official], [4K]
+    .replace(/ft\..*/i, '')      // quita ft. y todo lo que sigue
+    .replace(/feat\..*/i, '')    // quita feat.
+    .replace(/official.*/i, '')  // quita "official video" al final
+    .replace(/video.*/i, '')     // quita "video" al final  
+    .replace(/lyrics.*/i, '')    // quita "lyrics" al final
+    .replace(/\|.*/g, '')        // quita pipe y todo lo que sigue
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function parseTrackInfo(track: Track): { artist: string; title: string } | null {
+  const rawTitle = track.title
+
+  // Patrón más común: "Artista - Canción"
+  const dashIdx = rawTitle.indexOf(' - ')
+  if (dashIdx > 0) {
+    const part1 = cleanText(rawTitle.slice(0, dashIdx))
+    const part2 = cleanText(rawTitle.slice(dashIdx + 3))
+
+    if (part1 && part2) {
+      return { artist: part1, title: part2 }
+    }
+  }
+
+  // Patrón con guion simple: "Artista – Canción" (guion largo)
+  const longDashIdx = rawTitle.indexOf(' – ')
+  if (longDashIdx > 0) {
+    const part1 = cleanText(rawTitle.slice(0, longDashIdx))
+    const part2 = cleanText(rawTitle.slice(longDashIdx + 3))
+    if (part1 && part2) {
+      return { artist: part1, title: part2 }
+    }
+  }
+
+  // Fallback: usar canal como artista y título limpio como canción
+  const cleanChannel = track.channel
     .replace(/VEVO$/i, '')
     .replace(/Official$/i, '')
     .replace(/Music$/i, '')
     .trim()
 
-  // Limpiar el título de YouTube — quitar paréntesis y corchetes
-  const cleanTitle = track.title
-    .replace(/\(.*?\)/g, '')    // quita (Video Oficial), (Lyrics), etc.
-    .replace(/\[.*?\]/g, '')    // quita [Official], [HD], etc.
-    .replace(/ft\..*/i, '')     // quita ft. colaboraciones
-    .replace(/feat\..*/i, '')
-    .trim()
+  const cleanTitle = cleanText(rawTitle)
 
-  // Si tiene " - " lo usamos para separar
-  const parts = cleanTitle.split(' - ')
-  if (parts.length >= 2) {
-    // Heurística: si el canal coincide con la primera parte, artista=parte1, canción=parte2
-    const first = parts[0].trim()
-    const rest  = parts.slice(1).join(' - ').trim()
-    return { artist: first, title: rest }
+  if (cleanChannel && cleanTitle) {
+    return { artist: cleanChannel, title: cleanTitle }
   }
 
-  // Sin guion: usamos el canal como artista y el título completo como canción
-  return { artist: channel, title: cleanTitle }
+  return null
 }
 
 export function useLyrics(track: Track | null): LyricsState {
   const [state, setState] = useState<LyricsState>({
-    lyrics: null,
-    loading: false,
-    error: null,
+    lyrics: null, loading: false, error: null,
   })
 
   useEffect(() => {
@@ -60,19 +77,29 @@ export function useLyrics(track: Track | null): LyricsState {
       return
     }
 
+    const parsed = parseTrackInfo(track)
+    if (!parsed) {
+      setState({ lyrics: null, loading: false, error: 'No se pudo identificar artista y canción.' })
+      return
+    }
+
     let cancelled = false
     setState({ lyrics: null, loading: true, error: null })
 
-    const { artist, title } = parseTrackInfo(track)
-
     const fetchLyrics = async () => {
       try {
-        const params = new URLSearchParams({ artist, title })
+        const params = new URLSearchParams({
+          artist: parsed.artist,
+          title: parsed.title,
+        })
         const res = await fetch(`/api/lyrics?${params}`)
         if (cancelled) return
 
         if (!res.ok) {
-          setState({ lyrics: null, loading: false, error: 'Letras no disponibles para este track.' })
+          setState({
+            lyrics: null, loading: false,
+            error: `Letras no encontradas para "${parsed.artist} - ${parsed.title}".`,
+          })
           return
         }
 

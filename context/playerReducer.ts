@@ -1,7 +1,5 @@
 // === context/playerReducer.ts ===
-// Reducer puro — sin efectos secundarios. Toda la lógica de transición
-// de estado del player vive aquí. Los efectos (play, pause, seek)
-// los maneja useYouTubePlayer que escucha este estado.
+// ACTUALIZADO — lógica de NEXT/PREV robusta con índice explícito
 
 import { PlayerState, PlayerAction } from '@/types/wave'
 
@@ -17,20 +15,15 @@ export const initialPlayerState: PlayerState = {
   isMuted: false,
 }
 
-export function playerReducer(
-  state: PlayerState,
-  action: PlayerAction
-): PlayerState {
+export function playerReducer(state: PlayerState, action: PlayerAction): PlayerState {
   switch (action.type) {
     case 'SET_TRACK':
-      // Al cambiar de track, reseteamos el tiempo — el IFrame carga el nuevo video
       return { ...state, currentTrack: action.payload, currentTime: 0, duration: 0 }
 
     case 'SET_QUEUE':
       return { ...state, queue: action.payload }
 
     case 'APPEND_QUEUE':
-      // Se llama cuando la cola llega a la mitad — agrega más tracks sin interrumpir
       return { ...state, queue: [...state.queue, ...action.payload] }
 
     case 'SET_PLAYING':
@@ -55,31 +48,49 @@ export function playerReducer(
       return { ...state, isMuted: action.payload }
 
     case 'NEXT_TRACK': {
-      // Avanza al siguiente track en la cola circular
-      // Si no hay siguiente, permanece en el último (la cola se rellenará vía APPEND_QUEUE)
-      if (!state.currentTrack || state.queue.length === 0) return state
-      const currentIndex = state.queue.findIndex((t) => t.id === state.currentTrack!.id)
-      const nextIndex = currentIndex + 1
-      if (nextIndex >= state.queue.length) return state
+      if (state.queue.length === 0) return state
+
+      // Buscar índice actual — si no se encuentra, empezar desde 0
+      const idx = state.currentTrack
+        ? state.queue.findIndex(t => t.id === state.currentTrack!.id)
+        : -1
+
+      const nextIdx = idx + 1
+      if (nextIdx >= state.queue.length) {
+        // Cola terminada — quedarse en el último track sin romper
+        return { ...state, isPlaying: false, isLoading: false }
+      }
+
       return {
         ...state,
-        currentTrack: state.queue[nextIndex],
+        currentTrack: state.queue[nextIdx],
         currentTime: 0,
         duration: 0,
+        isLoading: true,
+        isPlaying: true,
       }
     }
 
     case 'PREV_TRACK': {
-      // Vuelve al track anterior — si estamos en el primero, no hace nada
-      if (!state.currentTrack || state.queue.length === 0) return state
-      const currentIndex = state.queue.findIndex((t) => t.id === state.currentTrack!.id)
-      const prevIndex = currentIndex - 1
-      if (prevIndex < 0) return state
+      if (state.queue.length === 0) return state
+
+      const idx = state.currentTrack
+        ? state.queue.findIndex(t => t.id === state.currentTrack!.id)
+        : -1
+
+      // Si llevamos más de 3 segundos, volver al inicio del track actual
+      if (state.currentTime > 3 || idx <= 0) {
+        return { ...state, currentTime: 0 }
+      }
+
+      const prevIdx = idx - 1
       return {
         ...state,
-        currentTrack: state.queue[prevIndex],
+        currentTrack: state.queue[prevIdx],
         currentTime: 0,
         duration: 0,
+        isLoading: true,
+        isPlaying: true,
       }
     }
 

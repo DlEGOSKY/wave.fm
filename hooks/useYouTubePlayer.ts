@@ -92,7 +92,8 @@ export function useYouTubePlayer() {
           dispatch({ type: 'SET_PLAYING', payload: false })
           stopProgressTracking()
           stopDurationPoll()
-          dispatch({ type: 'NEXT_TRACK' })
+          // Pequeño delay para que el estado se asiente antes de avanzar
+          setTimeout(() => dispatch({ type: 'NEXT_TRACK' }), 300)
           break
 
         case window.YT?.PlayerState?.UNSTARTED:
