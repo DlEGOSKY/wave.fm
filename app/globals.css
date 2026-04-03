@@ -1,0 +1,80 @@
+/* === app/globals.css === */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Variables CSS de la wave activa */
+:root {
+  --wave-primary:   #7C3AED;
+  --wave-secondary: #C4B5FD;
+  --wave-bg:        #0D0A1A;
+  --wave-text:      #E8E0FF;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background-color: #060608;
+  color: #E0E0F0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1A1A28; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #40405A; }
+
+::selection {
+  background-color: var(--wave-primary);
+  color: #fff;
+}
+
+.wave-text-primary   { color: var(--wave-primary); }
+.wave-text-secondary { color: var(--wave-secondary); }
+.wave-bg             { background-color: var(--wave-bg); }
+.wave-border         { border-color: var(--wave-primary); }
+.wave-transition     { transition: background-color 600ms ease, color 400ms ease; }
+
+/* Slider cross-browser */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--wave-primary);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type='range']::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--wave-primary);
+  border: none;
+  cursor: pointer;
+}
+
+@keyframes wavePulse {
+  0%, 100% { transform: scaleY(1); }
+  50%       { transform: scaleY(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
