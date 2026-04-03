@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#060608" rx="80"/>
+  <!-- Ondas del visualizador — identidad de Wave.fm -->
+  <g transform="translate(256,256)">
+    <!-- Barra 1 -->
+    <rect x="-120" y="-80" width="28" height="160" rx="14" fill="#7C3AED" opacity="0.5"/>
+    <!-- Barra 2 -->
+    <rect x="-80" y="-120" width="28" height="240" rx="14" fill="#7C3AED" opacity="0.65"/>
+    <!-- Barra 3 — la más alta, centro -->
+    <rect x="-40" y="-150" width="28" height="300" rx="14" fill="#7C3AED" opacity="0.85"/>
+    <!-- Barra 4 -->
+    <rect x="0" y="-110" width="28" height="220" rx="14" fill="#7C3AED" opacity="0.7"/>
+    <!-- Barra 5 -->
+    <rect x="40" y="-130" width="28" height="260" rx="14" fill="#7C3AED" opacity="0.75"/>
+    <!-- Barra 6 -->
+    <rect x="80" y="-90" width="28" height="180" rx="14" fill="#7C3AED" opacity="0.55"/>
+    <!-- Barra 7 -->
+    <rect x="120" y="-60" width="28" height="120" rx="14" fill="#7C3AED" opacity="0.4"/>
+  </g>
+  <!-- Punto del logo wave.fm -->
+  <circle cx="256" cy="420" r="16" fill="#7C3AED"/>
+</svg>

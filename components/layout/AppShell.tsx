@@ -13,6 +13,7 @@ import { useYouTubePlayer } from '@/hooks/useYouTubePlayer'
 import { useAutoTransition } from '@/hooks/useAutoTransition'
 import { useMoodTracking } from '@/hooks/useMoodTracking'
 import MiniPlayer from './MiniPlayer'
+import TopbarSearch from './TopbarSearch'
 import AutoplayOverlay from '@/components/ui/AutoplayOverlay'
 
 function IconGrid() {
@@ -51,11 +52,21 @@ function IconChart() {
   )
 }
 
+function IconUser() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="7" cy="4.5" r="2.5" />
+      <path d="M1.5 12.5c0-2.5 2.5-4 5.5-4s5.5 1.5 5.5 4" />
+    </svg>
+  )
+}
+
 const NAV_ITEMS = [
   { href: '/',           label: 'Inicio',     icon: IconGrid },
   { href: '/explorar',   label: 'Explorar',   icon: IconCompass },
   { href: '/biblioteca', label: 'Biblioteca', icon: IconLibrary },
   { href: '/charts',     label: 'Charts',     icon: IconChart },
+  { href: '/perfil',     label: 'Perfil',     icon: IconUser },
 ] as const
 
 // AudioEngine monta los hooks de audio en el AppShell.
@@ -172,16 +183,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Área principal: topbar + contenido + mini-player */}
       <div className="flex flex-col flex-1 overflow-hidden">
         <header className="flex items-center gap-4 h-14 px-6 border-b border-wave-border flex-shrink-0 bg-[#07070C]">
-          <div className="flex items-center gap-2 flex-1 max-w-sm h-8 bg-wave-surface border border-wave-border rounded-md px-3 text-wave-muted text-xs">
-            <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 16 16">
-              <circle cx="7" cy="7" r="5" />
-              <path d="m11 11 3 3" strokeLinecap="round" />
-            </svg>
-            <span>Buscar canciones, waves...</span>
-          </div>
+          <TopbarSearch />
           <div
-            className="ml-auto w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white flex-shrink-0 cursor-pointer"
             style={{ backgroundColor: 'var(--wave-primary)' }}
+            onClick={() => {}}
           >
             JR
           </div>

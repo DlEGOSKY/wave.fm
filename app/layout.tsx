@@ -4,6 +4,15 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import { PlayerProvider } from '@/context/PlayerContext'
 import AppShell from '@/components/layout/AppShell'
 import './globals.css'
+import type { Viewport } from 'next'
+
+export const viewport: Viewport = {
+  themeColor: '#060608',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+}
 
 // Plus Jakarta Sans — moderna, con carácter, reemplaza Clash Display
 // sin necesidad de archivos locales
@@ -34,10 +43,20 @@ export const metadata: Metadata = {
   title: 'Wave.fm — Find your wave.',
   description: 'No eliges canciones. Entras a una wave. Música continua por mood y energía.',
   keywords: ['música', 'waves', 'lo-fi', 'mood music', 'playlist'],
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Wave.fm',
+  },
   openGraph: {
     title: 'Wave.fm',
     description: 'Find your wave.',
     type: 'website',
+  },
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/icons/icon-192.png',
   },
 }
 
@@ -50,6 +69,7 @@ export default function RootLayout({
     <html
       lang="es"
       className={`${plusJakarta.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
     >
       <body>
         <PlayerProvider>

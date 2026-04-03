@@ -1,13 +1,204 @@
 // === app/biblioteca/page.tsx ===
-export default function BibliotecaPage() {
+'use client'
+
+import { useState } from 'react'
+import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useRouter } from 'next/navigation'
+import { useFavoritos } from '@/hooks/useFavoritos'
+import { usePlayer } from '@/context/PlayerContext'
+import { Track } from '@/types/wave'
+import { formatTime, applyWaveColors } from '@/lib/utils'
+import { WAVES } from '@/lib/waves'
+
+function IconTrash() {
   return (
-    <div className="px-7 py-8 max-w-2xl">
-      <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-8">
-        Mi Biblioteca
-      </h1>
-      <p className="text-sm text-wave-muted">
-        Tu biblioteca está vacía. Entra a una wave para empezar.
-      </p>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
+      stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 3.5h10M5.5 3.5V2.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1M11 3.5l-.7 7.5a1 1 0 0 1-1 .9H4.7a1 1 0 0 1-1-.9L3 3.5" />
+    </svg>
+  )
+}
+
+function IconPlay() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor">
+      <path d="M2.5 1.5l9 5-9 5V1.5z" />
+    </svg>
+  )
+}
+
+function TrackFavoritoRow({ track, index, onPlay, onEliminar, isActive }: {
+  track: Track
+  index: number
+  onPlay: (track: Track) => void
+  onEliminar: (id: string) => void
+  isActive: boolean
+}) {
+  const [hover, setHover] = useState(false)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ delay: index * 0.03, duration: 0.25 }}
+      className="flex items-center gap-3 px-3 py-2.5 rounded-lg group transition-colors hover:bg-wave-surface"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      {/* Número / play */}
+      <div className="w-6 text-center flex-shrink-0">
+        {hover || isActive ? (
+          <button
+            onClick={() => onPlay(track)}
+            className="transition-colors"
+            style={{ color: 'var(--wave-primary)' }}
+          >
+            <IconPlay />
+          </button>
+        ) : (
+          <span className="text-[11px] text-wave-muted font-mono">{index + 1}</span>
+        )}
+      </div>
+
+      {/* Thumbnail */}
+      <div className="relative w-9 h-9 rounded-md overflow-hidden flex-shrink-0 bg-wave-elevated">
+        {track.thumbnail && (
+          <Image src={track.thumbnail} alt={track.title} fill className="object-cover" sizes="36px" />
+        )}
+      </div>
+
+      {/* Info */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium truncate"
+          style={{ color: isActive ? 'var(--wave-primary)' : undefined }}>
+          {track.title}
+        </p>
+        <p className="text-xs text-wave-muted truncate">{track.channel}</p>
+      </div>
+
+      {/* Duración */}
+      {track.duration > 0 && (
+        <span className="text-[11px] text-wave-muted font-mono flex-shrink-0">
+          {formatTime(track.duration)}
+        </span>
+      )}
+
+      {/* Eliminar */}
+      <button
+        onClick={() => onEliminar(track.id)}
+        className="text-wave-muted hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0 ml-1"
+        aria-label="Quitar de favoritos"
+      >
+        <IconTrash />
+      </button>
+    </motion.div>
+  )
+}
+
+export default function BibliotecaPage() {
+  const { favoritos, eliminarFavorito, limpiarFavoritos } = useFavoritos()
+  const { state, playTrack } = usePlayer()
+  const router = useRouter()
+  const [confirmLimpiar, setConfirmLimpiar] = useState(false)
+
+  const handlePlay = (track: Track) => {
+    if (!state.activeWave) {
+      const wave = WAVES[0]
+      applyWaveColors(wave.color)
+      router.push(`/wave/${wave.id}`)
+      setTimeout(() => playTrack(track), 400)
+    } else {
+      playTrack(track)
+    }
+  }
+
+  const totalDuracion = favoritos.reduce((sum, t) => sum + (t.duration ?? 0), 0)
+  const horas = Math.floor(totalDuracion / 3600)
+  const minutos = Math.floor((totalDuracion % 3600) / 60)
+
+  return (
+    <div className="px-6 py-7 max-w-2xl">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
+            Mi Biblioteca
+          </h1>
+          {favoritos.length > 0 && (
+            <p className="text-xs text-wave-muted">
+              {favoritos.length} {favoritos.length === 1 ? 'canción' : 'canciones'}
+              {totalDuracion > 0 && ` · ${horas > 0 ? `${horas}h ` : ''}${minutos}m`}
+            </p>
+          )}
+        </div>
+
+        {favoritos.length > 0 && (
+          <div>
+            {confirmLimpiar ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-wave-muted">¿Seguro?</span>
+                <button
+                  onClick={() => { limpiarFavoritos(); setConfirmLimpiar(false) }}
+                  className="text-xs text-red-400 hover:text-red-300 transition-colors"
+                >
+                  Sí, limpiar
+                </button>
+                <button
+                  onClick={() => setConfirmLimpiar(false)}
+                  className="text-xs text-wave-muted hover:text-wave-text transition-colors"
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmLimpiar(true)}
+                className="text-xs text-wave-muted hover:text-wave-text transition-colors"
+              >
+                Limpiar todo
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Lista de favoritos */}
+      {favoritos.length === 0 ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex flex-col items-center justify-center py-20 gap-4"
+        >
+          {/* Corazón vacío */}
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none"
+            stroke="#40405A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 34s-14-9-14-18a8 8 0 0 1 14-5.3A8 8 0 0 1 34 16c0 9-14 18-14 18z" />
+          </svg>
+          <p className="text-sm text-wave-muted text-center">
+            Aún no tienes favoritos.
+          </p>
+          <p className="text-xs text-wave-muted text-center opacity-60">
+            Toca el corazón en el player para guardar canciones.
+          </p>
+        </motion.div>
+      ) : (
+        <div className="space-y-0.5">
+          <AnimatePresence>
+            {favoritos.map((track, i) => (
+              <TrackFavoritoRow
+                key={track.id}
+                track={track}
+                index={i}
+                onPlay={handlePlay}
+                onEliminar={eliminarFavorito}
+                isActive={state.currentTrack?.id === track.id}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+      )}
     </div>
   )
 }

@@ -13,7 +13,10 @@ import ProgressBar from './ProgressBar'
 import VolumeControl from './VolumeControl'
 import WaveAnimation from '@/components/ui/WaveAnimation'
 import LoadingWave from '@/components/ui/LoadingWave'
+import { useState } from 'react'
 import { truncate } from '@/lib/utils'
+import ColaReproduccion from './ColaReproduccion'
+import BotonFavorito from '@/components/ui/BotonFavorito'
 
 function IconBack() {
   return (
@@ -35,6 +38,7 @@ function IconQueue() {
 
 export default function WavePlayer() {
   const { state } = usePlayer()
+  const [colaAbierta, setColaAbierta] = useState(false)
   const { activeWave, currentTrack, isLoading, isPlaying } = state
 
   if (!activeWave) {
@@ -82,8 +86,12 @@ export default function WavePlayer() {
           </p>
         </div>
 
-        <button className="transition-opacity hover:opacity-60"
-          style={{ color: activeWave.color.primary }} aria-label="Cola">
+        <button
+          onClick={() => setColaAbierta(true)}
+          className="transition-opacity hover:opacity-60"
+          style={{ color: activeWave.color.primary }}
+          aria-label="Cola de reproducción"
+        >
           <IconQueue />
         </button>
       </div>
@@ -142,7 +150,7 @@ export default function WavePlayer() {
                 )}
               </div>
 
-              {/* Título y artista */}
+              {/* Título, artista y favorito */}
               <div className="text-center w-full px-2">
                 <h2
                   className="font-display font-bold leading-tight mb-1.5 tracking-tight"
@@ -153,10 +161,16 @@ export default function WavePlayer() {
                 >
                   {truncate(currentTrack.title, 55)}
                 </h2>
-                <p className="text-sm tracking-wide"
+                <p className="text-sm tracking-wide mb-3"
                   style={{ color: activeWave.color.primary, opacity: 0.65 }}>
                   {truncate(currentTrack.channel, 40)}
                 </p>
+                <div className="flex justify-center">
+                  <BotonFavorito
+                    track={currentTrack}
+                    primaryColor={activeWave.color.primary}
+                  />
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>
@@ -184,6 +198,8 @@ export default function WavePlayer() {
           </p>
         </div>
       </div>
+      {/* Panel de cola */}
+      <ColaReproduccion open={colaAbierta} onClose={() => setColaAbierta(false)} />
     </motion.div>
   )
 }

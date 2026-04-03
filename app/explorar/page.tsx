@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
 import { fetchSearch } from '@/lib/api'
 import { applyWaveColors } from '@/lib/utils'
@@ -66,8 +66,11 @@ function TrackRow({ track, index, onPlay, isActive }: {
   )
 }
 
-export default function ExplorarPage() {
-  const [query, setQuery] = useState('')
+import { Suspense } from 'react'
+
+function ExplorarContent() {
+  const searchParams = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [results, setResults] = useState<Track[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -221,5 +224,13 @@ export default function ExplorarPage() {
         </motion.div>
       )}
     </div>
+  )
+}
+
+export default function ExplorarPage() {
+  return (
+    <Suspense fallback={<div className="px-6 py-7"><p className="text-wave-muted text-sm">Cargando...</p></div>}>
+      <ExplorarContent />
+    </Suspense>
   )
 }

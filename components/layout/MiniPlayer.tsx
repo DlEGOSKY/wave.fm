@@ -9,6 +9,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePlayer } from '@/context/PlayerContext'
 import { formatTime, truncate } from '@/lib/utils'
+import BotonFavorito from '@/components/ui/BotonFavorito'
 
 // Íconos SVG de los controles
 function IconPrev() {
@@ -125,6 +126,15 @@ export default function MiniPlayer() {
           <IconNext />
         </button>
       </div>
+
+      {/* Favorito */}
+      {currentTrack && (
+        <BotonFavorito
+          track={currentTrack}
+          size="sm"
+          primaryColor={activeWave?.color.primary ?? '#7C3AED'}
+        />
+      )}
 
       {/* Barra de progreso + tiempos */}
       <div className="flex items-center gap-3 w-52">
