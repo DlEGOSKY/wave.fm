@@ -6,6 +6,8 @@ import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { useFavoritos } from '@/hooks/useFavoritos'
+import { useHistorial } from '@/hooks/useHistorial'
+import { getWaveById } from '@/lib/waves'
 import { usePlayer } from '@/context/PlayerContext'
 import { Track } from '@/types/wave'
 import { formatTime, applyWaveColors } from '@/lib/utils'
@@ -99,6 +101,8 @@ function TrackFavoritoRow({ track, index, onPlay, onEliminar, isActive }: {
 
 export default function BibliotecaPage() {
   const { favoritos, eliminarFavorito, limpiarFavoritos } = useFavoritos()
+  const { historial } = useHistorial()
+  const [tab, setTab] = useState<'favoritos' | 'historial'>('favoritos')
   const { state, playTrack } = usePlayer()
   const router = useRouter()
   const [confirmLimpiar, setConfirmLimpiar] = useState(false)
@@ -121,7 +125,24 @@ export default function BibliotecaPage() {
   return (
     <div className="px-6 py-7 max-w-2xl">
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
+      {/* Tabs */}
+      <div className="flex gap-1 mb-6 bg-wave-surface rounded-lg p-1 w-fit">
+        {(['favoritos', 'historial'] as const).map(t => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className="px-4 py-1.5 rounded-md text-xs font-medium transition-all capitalize"
+            style={{
+              backgroundColor: tab === t ? 'var(--wave-primary)' : 'transparent',
+              color: tab === t ? '#fff' : '#40405A',
+            }}
+          >
+            {t === 'favoritos' ? `Favoritos (${favoritos.length})` : `Historial (${historial.length})`}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-start justify-between mb-4">
         <div>
           <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
             Mi Biblioteca
@@ -197,6 +218,58 @@ export default function BibliotecaPage() {
               />
             ))}
           </AnimatePresence>
+        </div>
+      )}
+      {/* Historial */}
+      {tab === 'historial' && (
+        <div>
+          {historial.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-20 gap-3">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none"
+                stroke="#40405A" strokeWidth="1.2" strokeLinecap="round">
+                <circle cx="18" cy="18" r="14"/>
+                <path d="M18 10v8l5 3"/>
+              </svg>
+              <p className="text-sm text-wave-muted">Sin historial todavía.</p>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {historial.map((entry, i) => {
+                const wave = entry.waveId ? getWaveById(entry.waveId) : null
+                const isActive = state.currentTrack?.id === entry.track.id
+                return (
+                  <motion.button
+                    key={`${entry.track.id}-${entry.timestamp}`}
+                    onClick={() => handlePlay(entry.track)}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: i * 0.02 }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left hover:bg-wave-surface transition-colors group"
+                  >
+                    <div className="relative w-9 h-9 rounded-md overflow-hidden flex-shrink-0 bg-wave-elevated">
+                      {entry.track.thumbnail && (
+                        <Image src={entry.track.thumbnail} alt={entry.track.title}
+                          fill className="object-cover" sizes="36px"/>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate"
+                        style={{ color: isActive ? 'var(--wave-primary)' : undefined }}>
+                        {entry.track.title}
+                      </p>
+                      <p className="text-[10px] text-wave-muted truncate">
+                        {entry.track.channel}
+                        {wave && <span style={{ color: wave.color.primary }}> · {wave.name}</span>}
+                      </p>
+                    </div>
+                    <span className="text-[10px] text-wave-muted opacity-0 group-hover:opacity-100 transition-opacity font-mono">
+                      {new Date(entry.timestamp).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </motion.button>
+                )
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

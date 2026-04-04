@@ -12,6 +12,8 @@ import { usePlayer } from '@/context/PlayerContext'
 import { useYouTubePlayer } from '@/hooks/useYouTubePlayer'
 import { useAutoTransition } from '@/hooks/useAutoTransition'
 import { useMoodTracking } from '@/hooks/useMoodTracking'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { useHistorial } from '@/hooks/useHistorial'
 import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
 import AutoplayOverlay from '@/components/ui/AutoplayOverlay'
@@ -77,6 +79,8 @@ function AudioEngine() {
   useYouTubePlayer()
   useAutoTransition()
   useMoodTracking()
+  useKeyboardShortcuts()
+  useHistorial()        // registra automáticamente cada track en el historial
   return null
 }
 
