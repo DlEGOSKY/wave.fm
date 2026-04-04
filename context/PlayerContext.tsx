@@ -29,6 +29,8 @@ interface PlayerContextValue {
   // seekTo se registra desde useYouTubePlayer — evita instanciar un segundo player
   seekTo: (seconds: number) => void
   registerSeek: (fn: (seconds: number) => void) => void
+  toggleShuffle: () => void
+  toggleRepeat: () => void
 }
 
 const PlayerContext = createContext<PlayerContextValue | null>(null)
@@ -56,7 +58,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const nextTrack = useCallback(() => dispatch({ type: 'NEXT_TRACK' }), [])
   const prevTrack = useCallback(() => dispatch({ type: 'PREV_TRACK' }), [])
   const setVolume  = useCallback((v: number) => dispatch({ type: 'SET_VOLUME', payload: v }), [])
-  const setMuted   = useCallback((m: boolean) => dispatch({ type: 'SET_MUTED', payload: m }), [])
+  const setMuted      = useCallback((m: boolean) => dispatch({ type: 'SET_MUTED', payload: m }), [])
+  const toggleShuffle = useCallback(() => dispatch({ type: 'TOGGLE_SHUFFLE' }), [])
+  const toggleRepeat  = useCallback(() => dispatch({ type: 'TOGGLE_REPEAT' }), [])
 
   // seekTo llama a la función registrada por useYouTubePlayer
   const seekTo = useCallback((seconds: number) => {
@@ -75,6 +79,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       playWave, playTrack, togglePlay,
       nextTrack, prevTrack, setVolume, setMuted,
       seekTo, registerSeek,
+      toggleShuffle, toggleRepeat,
     }}>
       {children}
     </PlayerContext.Provider>

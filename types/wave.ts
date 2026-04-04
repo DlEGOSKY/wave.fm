@@ -29,18 +29,24 @@ export interface Wave {
   mood: string                // mood asociado — se guarda en MoodTracking
 }
 
+// Modos de repetición
+export type RepeatMode = 'none' | 'one' | 'all'
+
 // Estado global del player — vive en PlayerContext
 export interface PlayerState {
   currentTrack: Track | null
-  currentIndex: number   // índice explícito en la cola — evita buscar por ID
+  currentIndex: number   // índice explícito en la cola
   queue: Track[]
+  originalQueue: Track[] // cola sin mezclar — para desactivar shuffle
   isPlaying: boolean
-  volume: number        // 0-100
-  currentTime: number   // segundos reproducidos — actualizado por el IFrame
-  duration: number      // duración total del track actual
+  volume: number
+  currentTime: number
+  duration: number
   activeWave: Wave | null
   isLoading: boolean
   isMuted: boolean
+  isShuffle: boolean
+  repeatMode: RepeatMode
 }
 
 // Acciones del playerReducer
@@ -58,6 +64,8 @@ export type PlayerAction =
   | { type: 'PREV_TRACK' }
   | { type: 'APPEND_QUEUE'; payload: Track[] }
   | { type: 'PLAY_WAVE'; payload: { wave: Wave; queue: Track[] } }
+  | { type: 'TOGGLE_SHUFFLE' }
+  | { type: 'TOGGLE_REPEAT' }
 
 // Entrada de mood tracking — guardada en localStorage
 export interface MoodEntry {
