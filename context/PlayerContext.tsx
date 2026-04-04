@@ -39,14 +39,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const seekFnRef = useRef<(seconds: number) => void>(() => {})
 
   const playWave = useCallback((wave: Wave, queue: Track[]) => {
-    dispatch({ type: 'SET_WAVE', payload: wave })
-    dispatch({ type: 'SET_QUEUE', payload: queue })
-    if (queue.length > 0) {
-      // SET_TRACK busca el índice en la cola — como acabamos de setear la cola,
-      // el índice se calculará correctamente como 0
-      dispatch({ type: 'SET_TRACK', payload: queue[0] })
-      dispatch({ type: 'SET_PLAYING', payload: true })
-    }
+    // PLAY_WAVE es atómico — setea wave, queue, track e index en un solo dispatch
+    // Evita el bug donde currentIndex queda en -1 por race condition entre dispatches
+    dispatch({ type: 'PLAY_WAVE', payload: { wave, queue } })
   }, [])
 
   const playTrack = useCallback((track: Track) => {

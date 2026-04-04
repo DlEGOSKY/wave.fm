@@ -99,6 +99,23 @@ export function playerReducer(state: PlayerState, action: PlayerAction): PlayerS
       }
     }
 
+    case 'PLAY_WAVE': {
+      const { wave, queue } = action.payload
+      if (queue.length === 0) return state
+      // Todo en un solo dispatch atómico — currentIndex siempre correcto
+      return {
+        ...state,
+        activeWave: wave,
+        queue,
+        currentTrack: queue[0],
+        currentIndex: 0,
+        currentTime: 0,
+        duration: 0,
+        isPlaying: true,
+        isLoading: true,
+      }
+    }
+
     default:
       return state
   }

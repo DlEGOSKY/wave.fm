@@ -1,5 +1,5 @@
 // === hooks/useLyrics.ts ===
-// ACTUALIZADO — parser más robusto para títulos de YouTube
+// ACTUALIZADO — parser corregido, no corta el artista con ft.
 
 'use client'
 
@@ -12,16 +12,17 @@ interface LyricsState {
   error: string | null
 }
 
-function cleanText(text: string): string {
-  return text
-    .replace(/\(.*?\)/g, '')     // quita (Video Oficial), (Lyrics), (Official Audio)
-    .replace(/\[.*?\]/g, '')     // quita [HD], [Official], [4K]
-    .replace(/ft\..*/i, '')      // quita ft. y todo lo que sigue
-    .replace(/feat\..*/i, '')    // quita feat.
-    .replace(/official.*/i, '')  // quita "official video" al final
-    .replace(/video.*/i, '')     // quita "video" al final  
-    .replace(/lyrics.*/i, '')    // quita "lyrics" al final
-    .replace(/\|.*/g, '')        // quita pipe y todo lo que sigue
+function cleanSongTitle(title: string): string {
+  return title
+    .replace(/\(.*?\)/g, '')
+    .replace(/\[.*?\]/g, '')
+    .replace(/ft\..*/i, '')
+    .replace(/feat\..*/i, '')
+    .replace(/official.*/i, '')
+    .replace(/video.*/i, '')
+    .replace(/lyrics.*/i, '')
+    .replace(/audio.*/i, '')
+    .replace(/\|.*/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -29,35 +30,39 @@ function cleanText(text: string): string {
 function parseTrackInfo(track: Track): { artist: string; title: string } | null {
   const rawTitle = track.title
 
-  // Patrón más común: "Artista - Canción"
-  const dashIdx = rawTitle.indexOf(' - ')
-  if (dashIdx > 0) {
-    const part1 = cleanText(rawTitle.slice(0, dashIdx))
-    const part2 = cleanText(rawTitle.slice(dashIdx + 3))
+  // Buscar separador " - " o " – "
+  const sep = rawTitle.includes(' – ') ? ' – ' : rawTitle.includes(' - ') ? ' - ' : null
 
-    if (part1 && part2) {
-      return { artist: part1, title: part2 }
+  if (sep) {
+    const dashIdx = rawTitle.indexOf(sep)
+    const left  = rawTitle.slice(0, dashIdx).trim()
+    const right = rawTitle.slice(dashIdx + sep.length).trim()
+
+    // Limpiar solo el título (parte derecha), NO el artista
+    const cleanedTitle = cleanSongTitle(right)
+
+    // Limpiar el artista solo de paréntesis y corchetes, NO de ft.
+    const cleanedArtist = left
+      .replace(/\(.*?\)/g, '')
+      .replace(/\[.*?\]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+    if (cleanedArtist && cleanedTitle) {
+      // Si el artista tiene "ft." usar solo la parte antes
+      const mainArtist = cleanedArtist.split(/\s+ft\./i)[0].trim()
+      return { artist: mainArtist, title: cleanedTitle }
     }
   }
 
-  // Patrón con guion simple: "Artista – Canción" (guion largo)
-  const longDashIdx = rawTitle.indexOf(' – ')
-  if (longDashIdx > 0) {
-    const part1 = cleanText(rawTitle.slice(0, longDashIdx))
-    const part2 = cleanText(rawTitle.slice(longDashIdx + 3))
-    if (part1 && part2) {
-      return { artist: part1, title: part2 }
-    }
-  }
-
-  // Fallback: usar canal como artista y título limpio como canción
+  // Fallback: canal como artista
   const cleanChannel = track.channel
     .replace(/VEVO$/i, '')
     .replace(/Official$/i, '')
     .replace(/Music$/i, '')
     .trim()
 
-  const cleanTitle = cleanText(rawTitle)
+  const cleanTitle = cleanSongTitle(rawTitle)
 
   if (cleanChannel && cleanTitle) {
     return { artist: cleanChannel, title: cleanTitle }
@@ -88,18 +93,13 @@ export function useLyrics(track: Track | null): LyricsState {
 
     const fetchLyrics = async () => {
       try {
-        const params = new URLSearchParams({
-          artist: parsed.artist,
-          title: parsed.title,
-        })
+        const params = new URLSearchParams({ artist: parsed.artist, title: parsed.title })
         const res = await fetch(`/api/lyrics?${params}`)
         if (cancelled) return
 
         if (!res.ok) {
-          setState({
-            lyrics: null, loading: false,
-            error: `Letras no encontradas para "${parsed.artist} - ${parsed.title}".`,
-          })
+          setState({ lyrics: null, loading: false,
+            error: `Letras no encontradas para "${parsed.artist} - ${parsed.title}".` })
           return
         }
 
@@ -107,9 +107,7 @@ export function useLyrics(track: Track | null): LyricsState {
         if (cancelled) return
         setState({ lyrics: data.lyrics, loading: false, error: null })
       } catch {
-        if (!cancelled) {
-          setState({ lyrics: null, loading: false, error: 'Error al cargar las letras.' })
-        }
+        if (!cancelled) setState({ lyrics: null, loading: false, error: 'Error al cargar las letras.' })
       }
     }
 

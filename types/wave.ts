@@ -57,6 +57,7 @@ export type PlayerAction =
   | { type: 'NEXT_TRACK' }
   | { type: 'PREV_TRACK' }
   | { type: 'APPEND_QUEUE'; payload: Track[] }
+  | { type: 'PLAY_WAVE'; payload: { wave: Wave; queue: Track[] } }
 
 // Entrada de mood tracking — guardada en localStorage
 export interface MoodEntry {
