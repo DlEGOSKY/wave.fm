@@ -3,7 +3,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -15,6 +15,7 @@ import WaveAnimation from '@/components/ui/WaveAnimation'
 import LoadingWave from '@/components/ui/LoadingWave'
 import BotonFavorito from '@/components/ui/BotonFavorito'
 import ColaReproduccion from './ColaReproduccion'
+import { useToast } from '@/components/ui/ToastSystem'
 import PanelLetras from './PanelLetras'
 import { truncate } from '@/lib/utils'
 
@@ -50,6 +51,30 @@ export default function WavePlayer() {
   const { activeWave, currentTrack, isLoading, isPlaying } = state
   const [colaAbierta, setColaAbierta] = useState(false)
   const [letrasAbiertas, setLetrasAbiertas] = useState(false)
+  const { showToast } = useToast()
+  const touchStartX = useRef(0)
+  const touchStartY = useRef(0)
+
+  const { nextTrack, prevTrack } = usePlayer()
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX
+    touchStartY.current = e.touches[0].clientY
+  }, [])
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    const dx = e.changedTouches[0].clientX - touchStartX.current
+    const dy = e.changedTouches[0].clientY - touchStartY.current
+    // Solo swipe horizontal con más de 60px y menos vertical (no scroll)
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.8) return
+    if (dx < 0) {
+      nextTrack()
+      showToast('Siguiente canción', 'next')
+    } else {
+      prevTrack()
+      showToast('Canción anterior', 'prev')
+    }
+  }, [nextTrack, prevTrack, showToast])
 
   if (!activeWave) {
     return (
@@ -70,6 +95,8 @@ export default function WavePlayer() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Fondo radial */}
       <div className="absolute inset-0 pointer-events-none" style={{

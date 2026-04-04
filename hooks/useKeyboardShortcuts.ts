@@ -1,28 +1,20 @@
 // === hooks/useKeyboardShortcuts.ts ===
-// Shortcuts globales de teclado — vive en AppShell.
-// Solo activos cuando el foco NO está en un input de texto.
-//
-// Espacio    → play/pause
-// ArrowRight → siguiente track
-// ArrowLeft  → track anterior
-// M          → mute/unmute
-// ArrowUp    → volumen +10
-// ArrowDown  → volumen -10
-// F          → favorito del track actual
+// ACTUALIZADO — con toast feedback visual
 
 'use client'
 
 import { useEffect } from 'react'
 import { usePlayer } from '@/context/PlayerContext'
 import { useFavoritos } from './useFavoritos'
+import { useToast } from '@/components/ui/ToastSystem'
 
 export function useKeyboardShortcuts() {
   const { state, togglePlay, nextTrack, prevTrack, setVolume, setMuted } = usePlayer()
-  const { toggleFavorito } = useFavoritos()
+  const { toggleFavorito, esFavorito } = useFavoritos()
+  const { showToast } = useToast()
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      // No interceptar si el foco está en un input, textarea o elemento editable
       const tag = (e.target as HTMLElement)?.tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable) return
 
@@ -30,41 +22,45 @@ export function useKeyboardShortcuts() {
         case ' ':
           e.preventDefault()
           togglePlay()
+          showToast(state.isPlaying ? 'Pausado' : 'Reproduciendo', 'wave')
           break
-
         case 'ArrowRight':
           e.preventDefault()
           nextTrack()
+          showToast('Siguiente canción', 'next')
           break
-
         case 'ArrowLeft':
           e.preventDefault()
           prevTrack()
+          showToast('Canción anterior', 'prev')
           break
-
-        case 'm':
-        case 'M':
+        case 'm': case 'M':
           setMuted(!state.isMuted)
+          showToast(state.isMuted ? 'Sonido activado' : 'Silenciado', 'volume')
           break
-
         case 'ArrowUp':
           e.preventDefault()
-          setVolume(Math.min(100, state.volume + 10))
+          const newVolUp = Math.min(100, state.volume + 10)
+          setVolume(newVolUp)
+          showToast(`Volumen ${newVolUp}%`, 'volume')
           break
-
         case 'ArrowDown':
           e.preventDefault()
-          setVolume(Math.max(0, state.volume - 10))
+          const newVolDown = Math.max(0, state.volume - 10)
+          setVolume(newVolDown)
+          showToast(`Volumen ${newVolDown}%`, 'volume')
           break
-
-        case 'f':
-        case 'F':
-          if (state.currentTrack) toggleFavorito(state.currentTrack)
+        case 'f': case 'F':
+          if (state.currentTrack) {
+            toggleFavorito(state.currentTrack)
+            const yaEra = esFavorito(state.currentTrack.id)
+            showToast(yaEra ? 'Quitado de favoritos' : 'Agregado a favoritos', 'heart')
+          }
           break
       }
     }
 
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [state, togglePlay, nextTrack, prevTrack, setVolume, setMuted, toggleFavorito])
+  }, [state, togglePlay, nextTrack, prevTrack, setVolume, setMuted, toggleFavorito, esFavorito, showToast])
 }

@@ -6,6 +6,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { useFavoritos } from '@/hooks/useFavoritos'
+import { useToast } from './ToastSystem'
 import { Track } from '@/types/wave'
 
 interface BotonFavoritoProps {
@@ -20,6 +21,7 @@ export default function BotonFavorito({
   primaryColor = '#7C3AED',
 }: BotonFavoritoProps) {
   const { esFavorito, toggleFavorito } = useFavoritos()
+  const { showToast } = useToast()
   const activo = esFavorito(track.id)
   const dim = size === 'sm' ? 16 : 20
 
@@ -27,7 +29,9 @@ export default function BotonFavorito({
     <motion.button
       onClick={(e) => {
         e.stopPropagation()
+        const yaEra = esFavorito(track.id)
         toggleFavorito(track)
+        showToast(yaEra ? 'Quitado de favoritos' : 'Agregado a favoritos', 'heart')
       }}
       whileTap={{ scale: 0.85 }}
       whileHover={{ scale: 1.1 }}

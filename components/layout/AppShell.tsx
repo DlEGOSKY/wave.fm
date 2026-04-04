@@ -14,6 +14,9 @@ import { useAutoTransition } from '@/hooks/useAutoTransition'
 import { useMoodTracking } from '@/hooks/useMoodTracking'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useHistorial } from '@/hooks/useHistorial'
+import { useMediaSession } from '@/hooks/useMediaSession'
+import { useCrossfade } from '@/hooks/useCrossfade'
+import { ToastProvider } from '@/components/ui/ToastSystem'
 import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
 import AutoplayOverlay from '@/components/ui/AutoplayOverlay'
@@ -80,7 +83,9 @@ function AudioEngine() {
   useAutoTransition()
   useMoodTracking()
   useKeyboardShortcuts()
-  useHistorial()        // registra automáticamente cada track en el historial
+  useHistorial()
+  useMediaSession()     // controles en pantalla bloqueada y notificaciones
+  useCrossfade()        // fade in/out suave entre canciones
   return null
 }
 
@@ -104,6 +109,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const showMiniPlayer = state.currentTrack !== null && !isPlayerPage
 
   return (
+    <ToastProvider>
     <div className="flex h-screen overflow-hidden bg-wave-bg">
       {/* Motor de audio — nunca se desmonta */}
       <AudioEngine />
@@ -204,5 +210,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {showMiniPlayer && <MiniPlayer />}
       </div>
     </div>
+    </ToastProvider>
   )
 }
