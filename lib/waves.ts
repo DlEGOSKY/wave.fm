@@ -132,10 +132,10 @@ export const WAVES: Wave[] = [
     name: 'Pop Hits',
     tagline: 'Las canciones de todos.',
     query: [
-      'pop hits 2024 playlist',
+      'pop hits playlist',
       'top pop songs this year',
       'billboard hot 100 pop',
-      'popular music playlist 2024',
+      'popular music playlist',
     ],
     energy: 3,
     color: { primary: '#F472B6', secondary: '#FBCFE8', bg: '#150510', text: '#FCE7F3' },
@@ -162,7 +162,7 @@ export const WAVES: Wave[] = [
     name: 'Electronic',
     tagline: 'Feel the bass.',
     query: [
-      'electronic music playlist 2024',
+      'electronic music playlist',
       'techno house EDM mix',
       'Calvin Harris David Guetta electronic',
       'best electronic dance music',
@@ -207,7 +207,7 @@ export const WAVES: Wave[] = [
     name: 'Indie Vibes',
     tagline: 'Off the beaten path.',
     query: [
-      'indie pop playlist 2024',
+      'indie pop playlist',
       'indie rock alternative hits',
       'Arctic Monkeys Tame Impala indie',
       'best indie music playlist',
@@ -222,7 +222,7 @@ export const WAVES: Wave[] = [
     name: 'R&B Soul',
     tagline: 'Straight from the heart.',
     query: [
-      'R&B soul playlist 2024',
+      'R&B soul playlist',
       'The Weeknd SZA Frank Ocean R&B',
       'neo soul smooth R&B',
       'best R&B songs playlist',

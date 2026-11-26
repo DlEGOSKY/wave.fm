@@ -1,6 +1,7 @@
 // === components/waves/WaveCard.tsx ===
 'use client'
 
+import WaveArtwork from './WaveArtwork'
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { Wave } from '@/types/wave'
@@ -55,7 +56,8 @@ export default function WaveCard({ wave, index }: WaveCardProps) {
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
     >
-      <div className="p-4">
+      <WaveArtwork wave={wave} />
+      <div className="p-4 relative">
         {isActive && (
           <div className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full"
             style={{ backgroundColor: wave.color.primary }} />
@@ -65,7 +67,7 @@ export default function WaveCard({ wave, index }: WaveCardProps) {
           {wave.name}
         </h3>
         <p className="text-[11px] mb-4 leading-relaxed"
-          style={{ color: wave.color.primary, opacity: 0.75 }}>
+          style={{ color: wave.color.secondary, opacity: 0.9 }}>
           {wave.tagline}
         </p>
         <div className="flex items-center justify-between">

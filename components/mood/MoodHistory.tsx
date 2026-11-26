@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react'
 import { useMoodTracking } from '@/hooks/useMoodTracking'
-import { getWaveById, WAVES } from '@/lib/waves'
+import { getWaveById } from '@/lib/waves'
 import { MoodEntry } from '@/types/wave'
 
 // Formatea segundos a "Xh Ym"

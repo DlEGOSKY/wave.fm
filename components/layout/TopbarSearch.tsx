@@ -37,6 +37,7 @@ export default function TopbarSearch() {
   const [query, setQuery]       = useState('')
   const [results, setResults]   = useState<Track[]>([])
   const [loading, setLoading]   = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [open, setOpen]         = useState(false)
   const debounceRef             = useRef<NodeJS.Timeout | null>(null)
   const inputRef                = useRef<HTMLInputElement>(null)
@@ -56,30 +57,25 @@ export default function TopbarSearch() {
     return () => document.removeEventListener('mousedown', handler)
   }, [])
 
-  // Búsqueda debounced
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-
-    if (query.trim().length < 2) {
-      setResults([])
-      setOpen(false)
-      return
-    }
-
+    const controller = new AbortController()
+    setResults([])
+    setLoading(false)
+    setError(null)
+    if (query.trim().length < 2) { setOpen(false); return () => controller.abort() }
     debounceRef.current = setTimeout(async () => {
       setLoading(true)
+      setOpen(true)
       try {
-        const { tracks } = await fetchSearch(query.trim(), 6)
-        setResults(tracks)
-        setOpen(true)
-      } catch {
-        setResults([])
+        const { tracks } = await fetchSearch(query.trim(), 6, controller.signal)
+        if (!controller.signal.aborted) setResults(tracks)
+      } catch (error) {
+        if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'No se pudo buscar.')
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }, 400)
-
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+    return () => { controller.abort(); if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [query])
 
   const handlePlay = useCallback((track: Track) => {
@@ -89,8 +85,8 @@ export default function TopbarSearch() {
     if (!state.activeWave) {
       const wave = WAVES[0]
       applyWaveColors(wave.color)
+      playTrack(track, wave)
       router.push(`/wave/${wave.id}`)
-      setTimeout(() => playTrack(track), 400)
     } else {
       playTrack(track)
     }
@@ -126,7 +122,9 @@ export default function TopbarSearch() {
         </span>
         <input
           ref={inputRef}
-          type="text"
+          type="search"
+          aria-label="Buscar música"
+          maxLength={200}
           value={query}
           onChange={e => setQuery(e.target.value)}
           onFocus={() => results.length > 0 && setOpen(true)}
@@ -137,6 +135,7 @@ export default function TopbarSearch() {
         />
         {query && (
           <button
+            aria-label="Borrar búsqueda"
             onClick={() => { setQuery(''); setResults([]); setOpen(false); inputRef.current?.focus() }}
             className="text-wave-muted hover:text-wave-text transition-colors flex-shrink-0"
           >
@@ -150,7 +149,7 @@ export default function TopbarSearch() {
 
       {/* Dropdown de resultados */}
       <AnimatePresence>
-        {open && results.length > 0 && (
+        {open && (
           <motion.div
             initial={{ opacity: 0, y: -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -161,10 +160,13 @@ export default function TopbarSearch() {
               backgroundColor: '#12121A',
               border: '0.5px solid #1A1A28',
               boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-              minWidth: '320px',
+              minWidth: 0,
             }}
           >
             <div className="py-1">
+              {error && <p role="alert" className="p-4 text-xs text-wave-text">{error}</p>}
+              {!error && !loading && !results.length && <p role="status" className="p-4 text-xs text-wave-muted">No hay resultados. Prueba otra búsqueda.</p>}
+
               {results.map((track, i) => (
                 <motion.button
                   key={track.id}

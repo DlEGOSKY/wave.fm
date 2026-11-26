@@ -12,7 +12,7 @@ import { useEffect } from 'react'
 import { usePlayer } from '@/context/PlayerContext'
 
 export function useMediaSession() {
-  const { state, togglePlay, nextTrack, prevTrack } = usePlayer()
+  const { state, resume, pause, nextTrack, prevTrack } = usePlayer()
   const { currentTrack, isPlaying, activeWave } = state
 
   // Actualiza los metadatos cuando cambia el track
@@ -30,7 +30,7 @@ export function useMediaSession() {
         { src: currentTrack.thumbnail, sizes: '256x256', type: 'image/jpeg' },
       ] : [],
     })
-  }, [currentTrack?.id, activeWave?.name])
+  }, [currentTrack, activeWave?.name])
 
   // Actualiza el estado de reproducción
   useEffect(() => {
@@ -43,11 +43,11 @@ export function useMediaSession() {
     if (!('mediaSession' in navigator)) return
 
     const handlers: Array<[MediaSessionAction, () => void]> = [
-      ['play',          togglePlay],
-      ['pause',         togglePlay],
+      ['play',          resume],
+      ['pause',         pause],
       ['nexttrack',     nextTrack],
       ['previoustrack', prevTrack],
-      ['stop',          togglePlay],
+      ['stop',          pause],
     ]
 
     for (const [action, handler] of handlers) {
@@ -65,5 +65,5 @@ export function useMediaSession() {
         } catch {}
       }
     }
-  }, [togglePlay, nextTrack, prevTrack])
+  }, [resume, pause, nextTrack, prevTrack])
 }

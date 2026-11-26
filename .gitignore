@@ -16,3 +16,11 @@ node_modules/
 .DS_Store
 *.pem
 Thumbs.db
+
+*.tsbuildinfo
+coverage/
+.env
+.env.production
+
+.env*
+!.env.example

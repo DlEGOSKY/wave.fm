@@ -1,58 +1,83 @@
 # Wave.fm
 
-No eliges canciones. Entras a una wave.
+Descubre videos musicales por mood y energía, busca canciones y organiza tu cola de YouTube. Favoritos, historial y estadísticas se guardan en el dispositivo; no hay cuentas ni sincronización remota.
 
-## Setup
+## Ejecutar
 
-```bash
-npx create-next-app@latest wave-fm --typescript --tailwind --app
-cd wave-fm
-npm install framer-motion @types/youtube
+Requiere Node.js 24 y npm. `.nvmrc` indica la versión principal; el proyecto también incluye un runtime de desarrollo en sus dependencias para reproducir las verificaciones.
+
+```sh
+npm ci
 ```
 
-Copia todos los archivos de este proyecto sobre la estructura generada.
+Copia `.env.example` a `.env.local` y configura `YOUTUBE_API_KEY` únicamente en el servidor. Habilita YouTube Data API v3 en tu proyecto de Google Cloud y restringe la credencial a esa API. Las restricciones deben ser compatibles con llamadas desde el servidor; una restricción de referente de navegador no sirve para este proxy. No uses prefijos `NEXT_PUBLIC_`, no pegues claves en el chat ni las subas al repositorio.
 
-### Fuentes
-
-Descarga Clash Display desde [fontshare.com](https://www.fontshare.com/fonts/clash-display) y coloca los archivos `.woff2` en `public/fonts/`:
-- `ClashDisplay-Medium.woff2`
-- `ClashDisplay-Semibold.woff2`
-- `ClashDisplay-Bold.woff2`
-
-### API Key de YouTube
-
-1. Ve a [Google Cloud Console](https://console.cloud.google.com/)
-2. Crea un proyecto nuevo
-3. Habilita **YouTube Data API v3**
-4. Crea credenciales de tipo **API Key**
-5. Restringe la key a YouTube Data API v3
-
-Crea `.env.local` en la raíz del proyecto:
-
-```
-YOUTUBE_API_KEY=tu_api_key_aqui
-```
-
-La key NUNCA se expone al cliente — solo se usa en las API Routes del servidor.
-
-## Desarrollo
-
-```bash
+```sh
 npm run dev
 ```
 
-## Deploy en Vercel
+Abre http://localhost:3000. La aplicación puede abrir sin clave; la carga de música mostrará un error de configuración con reintento. No incorpora un catálogo falso como alternativa.
 
-1. Push a GitHub
-2. Importa el repo en [vercel.com](https://vercel.com)
-3. En Settings > Environment Variables agrega:
-   - `YOUTUBE_API_KEY` → tu api key
+```sh
+npm test
+npm run type-check
+npm run lint
+npm run build
+npm start
+```
 
-Deploy automático en cada push a main.
+Se usa webpack explícitamente para que la compilación sea reproducible en este entorno Windows. Las fuentes del sistema evitan depender de Google Fonts durante el build. Next.js 16.4.6, React 19.3.1 y Framer Motion 14.14.0 están instalados en el lockfile.
 
 ## Arquitectura
 
-- **AppShell**: shell global con sidebar, topbar y mini-player persistente
-- **PlayerContext**: estado global del player — nunca se desmonta
-- **lib/waves.ts**: fuente de verdad de todas las waves
-- **API Routes**: proxy seguro a YouTube Data API — la key nunca sale al cliente
+- `PlayerProvider` mantiene la cola, la selección y la intención de reproducción. `isPlaying` se confirma por eventos de YouTube.
+- `WaveQueueProvider` es el único responsable de cargar y ampliar colas. Cancela solicitudes obsoletas y evita que una respuesta sustituya una selección posterior.
+- `useYouTubePlayer` conserva una sola instancia, espera SDK y `onReady`, ejecuta órdenes reales y presenta errores recuperables. El video se muestra con controles nativos y un viewport mínimo de 200 × 200 px.
+- Las rutas `/api/wave`, `/api/search`, `/api/related` y `/api/charts` consultan YouTube en el servidor. `/api/lyrics` consulta proveedores de letras; `/api/lirics` conserva un alias de compatibilidad.
+- `useListeningRecorder` es el único escritor de historial y sesiones. Solo cuenta tiempo durante reproducción confirmada, con un límite por muestra para excluir suspensiones prolongadas.
+- `lib/local-store.ts` valida los datos y notifica cambios a las vistas y otras pestañas. Si falla la escritura usa memoria de sesión. No borra los datos existentes.
+
+## Contrato de errores
+
+| Código | HTTP | Significado |
+| --- | --- | --- |
+| `NOT_CONFIGURED` | 503 | Falta la credencial del servidor |
+| `PROVIDER_CONFIGURATION` | 503 | Clave rechazada, restricciones o API no habilitada |
+| `QUOTA_EXCEEDED` | 429 | Motivo de cuota devuelto por YouTube |
+| `PROVIDER_TIMEOUT` | 504 | El proveedor no respondió a tiempo |
+| `PROVIDER_NETWORK` / `PROVIDER_ERROR` | 502 | Fallo de conexión o del proveedor |
+| `NO_RESULTS` | 404 | Wave o selección sin canciones |
+| `LYRICS_NOT_FOUND` | 404 | No se encontraron letras |
+| `LYRICS_UNAVAILABLE` | 503 | Algún proveedor de letras no respondió correctamente |
+| `RATE_LIMITED` | 429 | Límite local de solicitudes; incluye `Retry-After` |
+
+Búsqueda acepta `q` de 2 a 200 caracteres y `max` entero de 1 a 20. Los IDs de YouTube deben tener 11 caracteres. Cada llamada al proveedor tiene timeout; los errores nunca incluyen su URL ni la clave. Una carga parcial se identifica con `partial: true` y un aviso visible. Las recomendaciones se aproximan mediante metadatos; no garantizan música infinita. Las selecciones por género no son rankings oficiales.
+
+La caché almacena hasta 128 entradas por proceso y comparte solicitudes concurrentes. No guarda errores, resultados vacíos ni playlists parciales. Los límites de solicitudes son por proceso: 20/minuto por dirección y 100/minuto por instancia. En una infraestructura con varias instancias hacen falta caché/límites compartidos y reglas del proveedor de alojamiento. Estos límites locales no garantizan un presupuesto de cuota global.
+
+## Verificación visual con catálogo de QA
+
+Las pruebas unitarias usan respuestas e iframe simulados. Para probar la interfaz con un iframe de YouTube real, hay un proxy de QA explícito y separado del producto:
+
+```sh
+# Terminal 1: vista de producción local
+npm run build
+node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3005
+
+# Terminal 2: catálogo fijo de QA
+npm run qa:preview
+```
+
+Abre http://127.0.0.1:3006/wave/night-drive. Los videos se identifican con `[QA]` y `Catálogo de pruebas`. Se usan el ejemplo público de la documentación de YouTube y un segundo video corto para validar controles. El puerto 3006 sustituye únicamente las respuestas del catálogo; el iframe sigue siendo real. Esto **no valida búsquedas reales ni una clave válida en el backend reparado**. La aplicación de producción no importa este proxy y nunca cambia automáticamente a él.
+
+Las capturas y los resultados están en [docs/ENTREGA.md](docs/ENTREGA.md).
+
+## Despliegue
+
+1. Revisa la rama y sus cambios.
+2. Configura Node.js 24 y `YOUTUBE_API_KEY` en las variables de entorno del alojamiento, con los entornos Preview/Production que correspondan.
+3. Compila con `npm ci` y `npm run build`; en Vercel utiliza el preset Next.js.
+4. Tras autorizar el despliegue, comprueba en la URL publicada carga real, errores, gesto de autoplay y controles.
+5. Conserva `Referrer-Policy: strict-origin-when-cross-origin`; no uses `no-referrer` para el iframe de YouTube.
+
+Esta reparación es local. No se ha publicado, mezclado ni enviado a `main`. La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline.

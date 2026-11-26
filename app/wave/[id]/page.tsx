@@ -1,53 +1,27 @@
-// === app/wave/[id]/page.tsx ===
 'use client'
-
-import { useEffect, useRef } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
 import { getWaveById } from '@/lib/waves'
 import { applyWaveColors } from '@/lib/utils'
 import { useWaveQueue } from '@/hooks/useWaveQueue'
 import WavePlayer from '@/components/player/WavePlayer'
 import LoadingWave from '@/components/ui/LoadingWave'
-
 export default function WavePage() {
   const params = useParams()
-  const router = useRouter()
+  const id = typeof params.id === 'string' ? params.id : ''
+  const wave = getWaveById(id)
   const { state } = usePlayer()
-  const { enterWave } = useWaveQueue()
-  const initiated = useRef(false)
-
-  const waveId = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : null
-
+  const { enterWave, cancelWave, loadingWaveId, error } = useWaveQueue()
   useEffect(() => {
-    if (!waveId || initiated.current) return
-
-    const wave = getWaveById(waveId)
-    if (!wave) {
-      router.replace('/')
-      return
-    }
-
-    // Aplicamos los colores inmediatamente — antes de cargar tracks
+    if (!wave) return
     applyWaveColors(wave.color)
-
-    // Iniciamos la wave solo una vez
-    initiated.current = true
-    enterWave(waveId)
-  }, [waveId])
-
-  // Mostramos loading mientras carga la playlist
-  if (state.isLoading || (!state.activeWave && !state.currentTrack)) {
-    const wave = waveId ? getWaveById(waveId) : null
-    return (
-      <div
-        className="h-full flex items-center justify-center"
-        style={{ backgroundColor: wave?.color.bg ?? '#060608' }}
-      >
-        <LoadingWave message={`Cargando ${wave?.name ?? 'wave'}...`} />
-      </div>
-    )
-  }
-
+    void enterWave(wave.id)
+    return cancelWave
+  }, [wave, enterWave, cancelWave])
+  if (!wave) return <section className="empty-state"><h1>Wave no encontrada</h1><Link href="/">Elegir una wave</Link></section>
+  if (error) return <section className="empty-state" role="alert"><p className="eyebrow">No pudimos cargar {wave.name}</p><h1>Volvamos a intentarlo.</h1><p>{error}</p><button className="action-button" onClick={() => void enterWave(id, true)}>Reintentar carga</button><Link href="/">Elegir otra wave</Link></section>
+  if (loadingWaveId === id || state.activeWave?.id !== id || !state.currentTrack) return <div className="empty-state"><LoadingWave message={`Cargando ${wave.name}…`} /></div>
   return <WavePlayer />
 }

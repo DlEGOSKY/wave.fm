@@ -1,60 +1,20 @@
-// === lib/api.ts ===
-// Funciones que los componentes cliente usan para llamar a NUESTRAS API Routes.
-// Estas SÍ se importan desde el cliente — solo hablan con /api/*, nunca con YouTube.
-// La separación es: lib/youtube.ts (servidor) ←→ lib/api.ts (cliente)
-
 import { Track, Wave } from '@/types/wave'
-
-// Respuesta de /api/wave
-interface WaveResponse {
-  tracks: Track[]
-  wave: Wave
-  fromCache: boolean
-}
-
-// Respuesta de /api/search y /api/related
-interface TracksResponse {
-  tracks: Track[]
-  fromCache: boolean
-}
-
-// Carga la playlist completa de una wave.
-// Se llama desde useWaveQueue al entrar a una wave.
-export async function fetchWavePlaylist(waveId: string): Promise<WaveResponse> {
-  const res = await fetch(`/api/wave?id=${encodeURIComponent(waveId)}`)
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}))
-    throw new Error(data.error ?? `Error ${res.status} cargando wave`)
+interface TracksResponse { tracks: Track[]; fromCache: boolean; partial?: boolean }
+interface WaveResponse extends TracksResponse { wave: Wave }
+export async function apiGet<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const timeout = AbortSignal.timeout(25000)
+  try {
+    const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error ?? `La solicitud falló (${res.status}).`)
+    return data as T
+  } catch (error) {
+    if (signal?.aborted) throw error
+    if (timeout.aborted) throw new Error('La solicitud tardó demasiado. Inténtalo de nuevo.')
+    if (error instanceof TypeError) throw new Error('No se pudo conectar. Comprueba tu conexión y reintenta.')
+    throw error
   }
-
-  return res.json()
 }
-
-// Búsqueda libre — usada por la barra de búsqueda
-export async function fetchSearch(
-  query: string,
-  maxResults: number = 10
-): Promise<TracksResponse> {
-  const params = new URLSearchParams({ q: query, max: String(maxResults) })
-  const res = await fetch(`/api/search?${params}`)
-
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}))
-    throw new Error(data.error ?? `Error ${res.status} en búsqueda`)
-  }
-
-  return res.json()
-}
-
-// Obtiene videos relacionados para extender la cola
-export async function fetchRelated(videoId: string): Promise<TracksResponse> {
-  const res = await fetch(`/api/related?videoId=${encodeURIComponent(videoId)}`)
-
-  if (!res.ok) {
-    // Los relacionados son opcionales — si fallan, devolvemos vacío sin lanzar
-    return { tracks: [], fromCache: false }
-  }
-
-  return res.json()
-}
+export const fetchWavePlaylist = (id: string, signal?: AbortSignal) => apiGet<WaveResponse>(`/api/wave?id=${encodeURIComponent(id)}`, signal)
+export const fetchSearch = (query: string, max = 10, signal?: AbortSignal) => apiGet<TracksResponse>(`/api/search?${new URLSearchParams({ q: query, max: String(max) })}`, signal)
+export const fetchRelated = (id: string, signal?: AbortSignal) => apiGet<TracksResponse>(`/api/related?videoId=${encodeURIComponent(id)}`, signal)

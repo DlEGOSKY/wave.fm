@@ -10,7 +10,7 @@ import { applyWaveColors } from '@/lib/utils'
 import { WAVES } from '@/lib/waves'
 import { Track } from '@/types/wave'
 import Image from 'next/image'
-import { useWaveQueue } from '@/hooks/useWaveQueue'
+
 
 function fmt(s: number) {
   if (!s || s > 86400) return ''
@@ -77,35 +77,30 @@ function ExplorarContent() {
   const debounceRef = useRef<NodeJS.Timeout | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const { state, dispatch, playWave } = usePlayer()
-  const { enterWave } = useWaveQueue()
+  const { state, playTrack, playWave } = usePlayer()
   const router = useRouter()
 
+  useEffect(() => { setQuery(searchParams.get('q') ?? '') }, [searchParams])
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    if (query.trim().length < 2) { setResults([]); setError(null); return }
-
+    const controller = new AbortController()
+    setResults([]); setError(null); setIsSearching(false)
+    if (query.trim().length < 2) return () => controller.abort()
     debounceRef.current = setTimeout(async () => {
-      setIsSearching(true); setError(null)
+      setIsSearching(true)
       try {
-        const { tracks } = await fetchSearch(query.trim(), 12)
-        setResults(tracks)
-      } catch {
-        setError('Error en la búsqueda. Intenta de nuevo.')
-        setResults([])
-      } finally {
-        setIsSearching(false)
-      }
+        const { tracks } = await fetchSearch(query.trim(), 12, controller.signal)
+        if (!controller.signal.aborted) setResults(tracks)
+      } catch (error) {
+        if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'No se pudo buscar.')
+      } finally { if (!controller.signal.aborted) setIsSearching(false) }
     }, 450)
-
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current) }
+    return () => { controller.abort(); if (debounceRef.current) clearTimeout(debounceRef.current) }
   }, [query])
 
   const handlePlayTrack = useCallback((track: Track) => {
     if (state.activeWave) {
       // Hay wave activa — insertamos el track al frente de la cola y lo reproducimos
-      dispatch({ type: 'SET_TRACK', payload: track })
-      dispatch({ type: 'SET_PLAYING', payload: true })
+      playTrack(track)
     } else {
       // Sin wave activa — arrancamos con Night Drive como wave base
       const wave = WAVES[0]
@@ -114,13 +109,12 @@ function ExplorarContent() {
       playWave(wave, [track, ...results.filter(t => t.id !== track.id)])
       router.push(`/wave/${wave.id}`)
     }
-  }, [state.activeWave, dispatch, playWave, results, router])
+  }, [state.activeWave, playTrack, playWave, results, router])
 
-  const handleWaveClick = async (waveId: string) => {
+  const handleWaveClick = (waveId: string) => {
     const wave = WAVES.find(w => w.id === waveId)!
     applyWaveColors(wave.color)
     router.push(`/wave/${waveId}`)
-    await enterWave(waveId)
   }
 
   const showResults = query.trim().length >= 2
@@ -138,18 +132,20 @@ function ExplorarContent() {
           <span className="text-wave-muted flex-shrink-0"><IconSearch /></span>
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            aria-label="Buscar canciones y artistas"
+            maxLength={200}
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Busca canciones, artistas..."
-            className="flex-1 bg-transparent text-sm text-wave-text placeholder:text-wave-muted outline-none"
+            className="flex-1 min-w-0 bg-transparent text-sm text-wave-text placeholder:text-wave-muted outline-none"
             autoComplete="off"
           />
           {isSearching && (
             <div className="w-4 h-4 rounded-full border-2 border-wave-muted border-t-transparent animate-spin flex-shrink-0" />
           )}
           {query && !isSearching && (
-            <button onClick={() => { setQuery(''); setResults([]); inputRef.current?.focus() }}
+            <button aria-label="Borrar búsqueda" onClick={() => { setQuery(''); setResults([]); inputRef.current?.focus() }}
               className="text-wave-muted hover:text-wave-text transition-colors flex-shrink-0">
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
                 stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">

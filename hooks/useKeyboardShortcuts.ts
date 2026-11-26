@@ -15,14 +15,14 @@ export function useKeyboardShortcuts() {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase()
-      if (tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable) return
+      const target = e.target as HTMLElement
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || target?.closest('input, textarea, select, button, a, [role=button], [contenteditable=true]')) return
 
       switch (e.key) {
         case ' ':
           e.preventDefault()
           togglePlay()
-          showToast(state.isPlaying ? 'Pausado' : 'Reproduciendo', 'wave')
+          showToast(state.isPlaying ? 'Pausa solicitada' : 'Reproducción solicitada', 'wave')
           break
         case 'ArrowRight':
           e.preventDefault()

@@ -9,14 +9,14 @@ import { usePlayer } from '@/context/PlayerContext'
 function IconPrev() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-      <path d="M3 4h2l5.5 6L5 16H3V4zm5.5 0H10l5.5 6L10 16H8.5V4z"/>
+      <path d="M4 4h2v12H4z M16 4v12l-9-6z"/>
     </svg>
   )
 }
 function IconNext() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-      <path d="M17 4h-2l-5.5 6L15 16h2V4zm-5.5 0H10L4.5 10 10 16h1.5V4z"/>
+      <path d="M14 4h2v12h-2z M4 4l9 6-9 6z"/>
     </svg>
   )
 }
@@ -146,6 +146,7 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
             color: isShuffle ? primary : primary,
             opacity: isShuffle ? 1 : 0.35,
           }}
+          aria-pressed={isShuffle}
           aria-label={isShuffle ? 'Desactivar shuffle' : 'Activar shuffle'}
         >
           <IconShuffle/>
@@ -167,6 +168,7 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
             color: repeatMode !== 'none' ? primary : primary,
             opacity: repeatMode !== 'none' ? 1 : 0.35,
           }}
+          aria-pressed={repeatMode !== 'none'}
           aria-label={
             repeatMode === 'none' ? 'Activar repetición' :
             repeatMode === 'all'  ? 'Repetir una canción' :

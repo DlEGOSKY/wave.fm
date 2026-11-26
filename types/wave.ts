@@ -47,6 +47,10 @@ export interface PlayerState {
   isMuted: boolean
   isShuffle: boolean
   repeatMode: RepeatMode
+  playbackRequested: boolean
+  playbackRevision: number
+  playbackError: string | null
+  autoplayBlocked: boolean
 }
 
 // Acciones del playerReducer
@@ -61,6 +65,11 @@ export type PlayerAction =
   | { type: 'SET_LOADING'; payload: boolean }
   | { type: 'SET_MUTED'; payload: boolean }
   | { type: 'NEXT_TRACK' }
+  | { type: 'TRACK_ENDED' }
+  | { type: 'REQUEST_PLAY'; payload: boolean }
+  | { type: 'RETRY_TRACK' }
+  | { type: 'PLAYER_ERROR'; payload: string | null }
+  | { type: 'AUTOPLAY_BLOCKED'; payload: boolean }
   | { type: 'PREV_TRACK' }
   | { type: 'APPEND_QUEUE'; payload: Track[] }
   | { type: 'PLAY_WAVE'; payload: { wave: Wave; queue: Track[] } }

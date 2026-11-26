@@ -4,7 +4,7 @@
 
 'use client'
 
-import { useRef } from 'react'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLyrics } from '@/hooks/useLyrics'
 import { usePlayer } from '@/context/PlayerContext'
@@ -37,8 +37,6 @@ function IconMusic() {
 
 function ContenidoLetras({ track }: { track: Track }) {
   const { lyrics, loading, error } = useLyrics(track)
-  const { state } = usePlayer()
-  const activeWave = state.activeWave
 
   if (loading) {
     return (
@@ -52,13 +50,13 @@ function ContenidoLetras({ track }: { track: Track }) {
   if (error || !lyrics) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-3 py-16"
-        style={{ color: '#40405A' }}>
+        style={{ color: '#A09BB5' }}>
         <IconMusic/>
         <p className="text-sm text-wave-muted text-center px-4">
           {error ?? 'Letras no disponibles.'}
         </p>
         <p className="text-xs text-center px-6 opacity-60"
-          style={{ color: '#40405A' }}>
+          style={{ color: '#A09BB5' }}>
           Las letras están disponibles para canciones con nombre de artista claro.
           Videos de compilaciones o mixes no tienen letras.
         </p>
@@ -95,8 +93,9 @@ function ContenidoLetras({ track }: { track: Track }) {
 }
 
 export default function PanelLetras({ open, onClose }: PanelLetrasProps) {
+  const panelRef = useDialogFocus(open, onClose)
   const { state } = usePlayer()
-  const { currentTrack, activeWave } = state
+  const { currentTrack } = state
 
   return (
     <AnimatePresence>
@@ -115,6 +114,10 @@ export default function PanelLetras({ open, onClose }: PanelLetrasProps) {
 
           {/* Panel — sube desde abajo en mobile, desliza desde la derecha en desktop */}
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Letras de la canción"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -145,6 +148,7 @@ export default function PanelLetras({ open, onClose }: PanelLetrasProps) {
               </div>
               <button
                 onClick={onClose}
+                aria-label="Cerrar letras"
                 className="text-wave-muted hover:text-wave-text transition-colors p-1"
               >
                 <IconClose/>

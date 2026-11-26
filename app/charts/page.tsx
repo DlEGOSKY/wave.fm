@@ -1,12 +1,12 @@
 // === app/charts/page.tsx ===
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
-import { useFavoritos } from '@/hooks/useFavoritos'
+import { apiGet } from '@/lib/api'
 import { applyWaveColors } from '@/lib/utils'
 import { WAVES } from '@/lib/waves'
 import { Track } from '@/types/wave'
@@ -26,14 +26,6 @@ function formatTime(s: number) {
   return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 }
 
-function TrendBadge({ pos, prev }: { pos: number; prev?: number }) {
-  if (!prev) return <span className="text-[10px] text-wave-muted font-mono">—</span>
-  const diff = prev - pos
-  if (diff > 0) return <span className="text-[10px] font-mono" style={{ color: '#10B981' }}>+{diff}</span>
-  if (diff < 0) return <span className="text-[10px] font-mono" style={{ color: '#EF4444' }}>{diff}</span>
-  return <span className="text-[10px] text-wave-muted font-mono">—</span>
-}
-
 export default function ChartsPage() {
   const [genre, setGenre]     = useState('global')
   const [tracks, setTracks]   = useState<Track[]>([])
@@ -43,29 +35,27 @@ export default function ChartsPage() {
   const { state, playTrack }  = usePlayer()
   const router                = useRouter()
 
+  const requestRef = useRef<AbortController | null>(null)
   const loadChart = useCallback(async (g: string) => {
-    setLoading(true)
-    setError(null)
+    requestRef.current?.abort()
+    const controller = new AbortController()
+    requestRef.current = controller
+    setLoading(true); setError(null); setTracks([])
     try {
-      const res = await fetch(`/api/charts?genre=${g}`)
-      if (!res.ok) throw new Error('Error cargando chart')
-      const data = await res.json()
-      setTracks(data.tracks)
-    } catch {
-      setError('No se pudo cargar el chart. Intenta de nuevo.')
-    } finally {
-      setLoading(false)
-    }
+      const data = await apiGet<{ tracks: Track[] }>(`/api/charts?genre=${encodeURIComponent(g)}`, controller.signal)
+      if (!controller.signal.aborted) setTracks(data.tracks)
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'No se pudo cargar la selección.')
+    } finally { if (!controller.signal.aborted) setLoading(false) }
   }, [])
-
-  useEffect(() => { loadChart(genre) }, [genre, loadChart])
+  useEffect(() => { void loadChart(genre); return () => requestRef.current?.abort() }, [genre, loadChart])
 
   const handlePlay = (track: Track) => {
     if (!state.activeWave) {
       const wave = WAVES[0]
       applyWaveColors(wave.color)
+      playTrack(track, wave)
       router.push(`/wave/${wave.id}`)
-      setTimeout(() => playTrack(track), 400)
     } else {
       playTrack(track)
     }
@@ -78,10 +68,10 @@ export default function ChartsPage() {
       {/* Header */}
       <div className="mb-6">
         <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
-          Charts
+          Por género
         </h1>
         <p className="text-xs text-wave-muted">
-          Top canciones por género · Actualizado cada 2 horas
+          Selecciones de YouTube por género · No es un ranking oficial
         </p>
       </div>
 
@@ -94,7 +84,7 @@ export default function ChartsPage() {
             className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
             style={{
               backgroundColor: genre === g.id ? 'var(--wave-primary)' : '#0C0C12',
-              color: genre === g.id ? '#fff' : '#40405A',
+              color: genre === g.id ? '#fff' : '#A09BB5',
               border: `0.5px solid ${genre === g.id ? 'var(--wave-primary)' : '#1A1A28'}`,
             }}
           >
@@ -138,15 +128,15 @@ export default function ChartsPage() {
             className="space-y-0.5"
           >
             {tracks.map((track, i) => (
-              <motion.button
+              <motion.div
                 key={track.id}
-                onClick={() => handlePlay(track)}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.03, duration: 0.2 }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left group transition-colors hover:bg-wave-surface"
                 style={isActive(track) ? { backgroundColor: '#0C0C12' } : {}}
               >
+                <button onClick={() => handlePlay(track)} className="flex flex-1 min-w-0 items-center gap-3 text-left" aria-label={`Reproducir ${track.title}`}>
                 {/* Posición */}
                 <div className="w-6 text-center flex-shrink-0">
                   {isActive(track) ? (
@@ -194,6 +184,7 @@ export default function ChartsPage() {
                   </span>
                 )}
 
+                </button>
                 {/* Favorito */}
                 <div onClick={e => e.stopPropagation()}>
                   <BotonFavorito
@@ -202,7 +193,7 @@ export default function ChartsPage() {
                     primaryColor="var(--wave-primary)"
                   />
                 </div>
-              </motion.button>
+              </motion.div>
             ))}
           </motion.div>
         </AnimatePresence>

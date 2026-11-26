@@ -64,7 +64,7 @@ export default function HomePage() {
   const { state } = usePlayer()
 
   return (
-    <div className="px-6 py-7 max-w-5xl">
+    <div className="home-page px-6 py-7 max-w-5xl">
       <ActiveWaveBanner />
 
       {!state.activeWave && (
@@ -72,13 +72,12 @@ export default function HomePage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8"
+          className="home-hero mb-8"
         >
-          <h1 className="font-display font-bold text-3xl tracking-tight text-wave-text mb-1.5">
-            Find your wave.
-          </h1>
+          <p className="eyebrow">18 WAVES · UN MOMENTO PARA TI</p>
+          <h1 className="home-title">Encuentra tu<br /><span>frecuencia.</span></h1>
           <p className="text-sm text-wave-muted">
-            No eliges canciones. Entras a una wave.
+            Elige cómo te sientes. Descubre lo que suena contigo.
           </p>
         </motion.div>
       )}
