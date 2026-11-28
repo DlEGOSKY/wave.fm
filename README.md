@@ -127,10 +127,20 @@ Las capturas y los resultados están en [docs/ENTREGA.md](docs/ENTREGA.md).
 
 ## Despliegue
 
+`vercel.json` fija el preset Next.js y los comandos de instalación/compilación. `package.json` fija Node.js `24.x`, la misma línea usada en las verificaciones, para impedir que un rango abierto seleccione otra versión mayor en el alojamiento.
+
 1. Revisa la rama y sus cambios.
 2. Configura Node.js 24 y `YOUTUBE_API_KEY` en las variables de entorno del alojamiento, con los entornos Preview/Production que correspondan.
 3. Compila con `npm ci` y `npm run build`; en Vercel utiliza el preset Next.js.
 4. Tras autorizar el despliegue, comprueba en la URL publicada carga real, errores, gesto de autoplay y controles.
 5. Conserva `Referrer-Policy: strict-origin-when-cross-origin`; no uses `no-referrer` para el iframe de YouTube.
+
+Después de publicar, comprueba la versión y las seis selecciones con respuestas reales:
+
+```sh
+npm run check:deployment -- https://wave-fm-five.vercel.app
+```
+
+El comando verifica portada, biblioteca, contrato de configuración y las seis respuestas editoriales completas. No necesita secretos y rechaza redirecciones a pantallas de acceso. Un resultado correcto valida HTTP/metadatos; la reproducción se comprueba además en el iframe visible.
 
 Esta reparación es local. No se ha publicado, mezclado ni enviado a `main`. La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline.
