@@ -10,15 +10,20 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "qa:preview": "node tests/preview-server.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^14.14.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "@playwright/test": "^1.65.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20.14.0",
     "@types/react": "^19.3.3",

@@ -5,5 +5,5 @@ export default defineConfig([
   ...nextVitals, ...nextTs,
   { rules: { 'react/no-unescaped-entities': 'off', '@next/next/no-img-element': 'off',
     'react-hooks/set-state-in-effect': 'off', 'react-hooks/refs': 'off' } },
-  globalIgnores(['.next/**', 'out/**', 'coverage/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'coverage/**', 'playwright-report/**', 'test-results/**', 'next-env.d.ts']),
 ])

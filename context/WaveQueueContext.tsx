@@ -2,8 +2,10 @@
 import { createContext, useContext, useState, useRef, useCallback, useEffect, ReactNode } from 'react'
 import { usePlayer } from './PlayerContext'
 import { fetchWavePlaylist, fetchRelated } from '@/lib/api'
+import { DEFAULT_SESSION, getEditorialWave, sessionKey, SessionOptions } from '@/lib/wave-sessions'
 interface QueueValue {
-  enterWave: (id: string, force?: boolean) => Promise<void>
+  enterWave: (id: string, force?: boolean, options?: SessionOptions, checkpoint?: { trackId: string; seconds: number }) => Promise<void>
+  session: { waveId: string; options: SessionOptions } | null
   cancelWave: () => void
   loadingWaveId: string | null
   error: string | null
@@ -23,14 +25,17 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [playlistWarning, setPlaylistWarning] = useState<string | null>(null)
   const [queueWarning, setQueueWarning] = useState<string | null>(null)
+  const [session, setSession] = useState<QueueValue['session']>(null)
+  const currentSessionKey = useRef<string | null>(null)
   const cancelWave = useCallback(() => {
     generation.current++
     request.current?.abort()
     setLoadingWaveId(null)
     setError(null)
   }, [])
-  const enterWave = useCallback(async (id: string, force = false) => {
-    if (!force && latest.current.activeWave?.id === id && latest.current.currentTrack) return
+  const enterWave = useCallback(async (id: string, force = false, options: SessionOptions = DEFAULT_SESSION, checkpoint?: { trackId: string; seconds: number }) => {
+    const key = sessionKey(id, options)
+    if (!force && !checkpoint && currentSessionKey.current === key && latest.current.activeWave?.id === id && latest.current.currentTrack) return
     cancelWave()
     const version = generation.current
     const selection = latest.current.playbackRevision
@@ -41,10 +46,12 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
     setQueueWarning(null)
     setPlaylistWarning(null)
     try {
-      const result = await fetchWavePlaylist(id, controller.signal)
+      const result = await fetchWavePlaylist(id, controller.signal, options)
       if (controller.signal.aborted || version !== generation.current || selection !== latest.current.playbackRevision) return
       if (!result.tracks.length) throw new Error('No se encontraron canciones. Reintenta o elige otra wave.')
-      playWave(result.wave, result.tracks)
+      currentSessionKey.current = key
+      setSession({ waveId: id, options })
+      playWave(result.wave, result.tracks, checkpoint)
       if (result.partial) setPlaylistWarning('Solo se pudo cargar parte de esta selección. Puedes escucharla o reintentar más tarde.')
     } catch (error) {
       if (!controller.signal.aborted && version === generation.current) setError(error instanceof Error ? error.message : 'No se pudo cargar la wave.')
@@ -55,7 +62,7 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
   const extendQueue = useCallback(async () => {
     const snapshot = latest.current
     const track = snapshot.currentTrack
-    if (!track || related.current) return
+    if (!track || related.current || (snapshot.activeWave && getEditorialWave(snapshot.activeWave.id))) return
     const controller = new AbortController()
     related.current = controller
     setQueueWarning(null)
@@ -72,7 +79,7 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const track = state.currentTrack
     const key = `${state.activeWave?.id}:${track?.id}`
-    if (state.activeWave?.id && track && state.queue.length - state.currentIndex <= 3 && lastAutoExtension.current !== key) {
+    if (state.activeWave?.id && !getEditorialWave(state.activeWave.id) && track && state.queue.length - state.currentIndex <= 3 && lastAutoExtension.current !== key) {
       lastAutoExtension.current = key
       void extendQueue()
     }
@@ -86,7 +93,7 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
     }
   }, [state.playbackRevision, cancelWave])
   useEffect(() => () => { request.current?.abort(); related.current?.abort() }, [])
-  return <QueueContext.Provider value={{ enterWave, cancelWave, loadingWaveId, error, queueWarning: [playlistWarning, queueWarning].filter(Boolean).join(' ') || null, extendQueue: () => { void extendQueue() } }}>{children}</QueueContext.Provider>
+  return <QueueContext.Provider value={{ enterWave, cancelWave, session, loadingWaveId, error, queueWarning: [playlistWarning, queueWarning].filter(Boolean).join(' ') || null, extendQueue: () => { void extendQueue() } }}>{children}</QueueContext.Provider>
 }
 export function useWaveQueue() {
   const value = useContext(QueueContext)

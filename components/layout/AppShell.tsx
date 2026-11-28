@@ -13,6 +13,7 @@ import { useWaveQueue } from '@/hooks/useWaveQueue'
 import { applyWaveColors } from '@/lib/utils'
 import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
+import { useCheckpointRecorder } from '@/hooks/useWaveCheckpoints'
 function IconGrid() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -68,6 +69,7 @@ const NAV_ITEMS = [
 
 function AudioEngine() {
   useYouTubePlayer()
+  useCheckpointRecorder()
   useListeningRecorder()
   useKeyboardShortcuts()
   useMediaSession()

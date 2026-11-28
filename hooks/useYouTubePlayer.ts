@@ -129,8 +129,8 @@ export function useYouTubePlayer() {
     const current = player.current
     awaitingStart.current = latest.current.playbackRequested
     dispatch({ type: 'SET_LOADING', payload: true })
-    if (latest.current.playbackRequested) current.loadVideoById({ videoId: state.currentTrack.id, startSeconds: 0 })
-    else current.cueVideoById({ videoId: state.currentTrack.id, startSeconds: 0 })
+    if (latest.current.playbackRequested) current.loadVideoById({ videoId: state.currentTrack.id, startSeconds: latest.current.resumeAt })
+    else current.cueVideoById({ videoId: state.currentTrack.id, startSeconds: latest.current.resumeAt })
     clearLoadTimer()
     loadTimer.current = setTimeout(() => {
       awaitingStart.current = false

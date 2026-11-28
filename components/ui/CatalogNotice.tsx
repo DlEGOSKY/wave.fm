@@ -12,5 +12,5 @@ export default function CatalogNotice() {
     return () => controller.abort()
   }, [])
   if (configured !== false) return null
-  return <aside className="catalog-notice" role="status"><span aria-hidden="true">ⓘ</span><div><strong>La búsqueda y las waves necesitan configuración.</strong><p>Puedes abrir un enlace de YouTube mientras se configura el catálogo.</p></div><Link className="quiet-button" href="/reproductor#youtube-link">Abrir un enlace</Link></aside>
+  return <aside className="catalog-notice" role="status"><span aria-hidden="true">ⓘ</span><div><strong>La búsqueda general todavía no está disponible.</strong><p>Las seis selecciones editoriales de Inicio y los enlaces de YouTube están disponibles.</p></div><Link className="quiet-button" href="/">Ver selecciones</Link></aside>
 }

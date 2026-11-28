@@ -15,7 +15,7 @@ describe('provider failure boundaries', () => {
   it('preserves total provider failure through parallel wave searches', async () => {
     vi.stubEnv('YOUTUBE_API_KEY', '')
     await expect(buildWavePlaylist(['one', 'two'])).rejects.toMatchObject({ code: 'NOT_CONFIGURED', status: 503 })
-    const result = await wave(request(`/api/wave?id=${WAVES[0].id}`))
+    const result = await wave(request(`/api/wave?id=${WAVES[3].id}`))
     expect(result.status).toBe(503)
     expect((await result.json()).code).toBe('NOT_CONFIGURED')
     expect(fetchMock).not.toHaveBeenCalled()

@@ -11,6 +11,8 @@ import { getWaveById } from '@/lib/waves'
 import { usePlayer } from '@/context/PlayerContext'
 import { Track } from '@/types/wave'
 import { formatTime } from '@/lib/utils'
+import SavedWaveLibrary from '@/components/waves/SavedWaveLibrary'
+import LibraryAccount from '@/components/waves/LibraryAccount'
 
 function IconTrash() {
   return (
@@ -104,6 +106,8 @@ export default function BibliotecaPage() {
 
   return (
     <div className="px-6 py-7 max-w-2xl">
+      <SavedWaveLibrary />
+      <LibraryAccount />
       {/* Header */}
       {/* Tabs */}
       <div className="flex gap-1 mb-6 bg-wave-surface rounded-lg p-1 w-fit">

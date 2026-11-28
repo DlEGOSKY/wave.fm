@@ -42,6 +42,15 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers() })
 describe('YouTube lifecycle and real commands', () => {
+  it('passes the restored second to the provider when the SDK becomes ready', async () => {
+    render(<Harness />)
+    act(() => context.playWave(WAVES[0], [a, b], { trackId: b.id, seconds: 42 }))
+    await sdkReady()
+    expect(fake.loadVideoById).toHaveBeenCalledWith({ videoId: b.id, startSeconds: 42 })
+    expect(context.state.isPlaying).toBe(false)
+    event(1)
+    expect(context.state.isPlaying).toBe(true)
+  })
   it('loads a direct selection without assigning an unrelated wave', async () => {
     render(<Harness />)
     act(() => context.playTrack(a))

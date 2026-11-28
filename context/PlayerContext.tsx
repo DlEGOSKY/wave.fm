@@ -11,7 +11,7 @@ export interface PlayerCommands {
 interface PlayerContextValue {
   state: PlayerState
   dispatch: React.Dispatch<PlayerAction>
-  playWave: (wave: Wave, queue: Track[]) => void
+  playWave: (wave: Wave, queue: Track[], checkpoint?: { trackId: string; seconds: number }) => void
   playTrack: (track: Track, wave?: Wave) => void
   togglePlay: () => void
   resume: () => void
@@ -31,8 +31,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(playerReducer, initialPlayerState)
   const commands = useRef<PlayerCommands | null>(null)
   const registerCommands = useCallback((value: PlayerCommands | null) => { commands.current = value }, [])
-  const playWave = useCallback((wave: Wave, queue: Track[]) => {
-    dispatch({ type: 'PLAY_WAVE', payload: { wave, queue } })
+  const playWave = useCallback((wave: Wave, queue: Track[], checkpoint?: { trackId: string; seconds: number }) => {
+    if (checkpoint) dispatch({ type: 'RESTORE_WAVE', payload: { wave, queue, ...checkpoint } })
+    else dispatch({ type: 'PLAY_WAVE', payload: { wave, queue } })
   }, [])
   const playTrack = useCallback((track: Track, wave?: Wave) => {
     if (wave) dispatch({ type: 'PLAY_WAVE', payload: { wave, queue: [track] } })

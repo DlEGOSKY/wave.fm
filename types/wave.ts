@@ -41,6 +41,7 @@ export interface PlayerState {
   isPlaying: boolean
   volume: number
   currentTime: number
+  resumeAt: number
   duration: number
   activeWave: Wave | null
   isLoading: boolean
@@ -73,6 +74,7 @@ export type PlayerAction =
   | { type: 'PREV_TRACK' }
   | { type: 'APPEND_QUEUE'; payload: Track[] }
   | { type: 'PLAY_WAVE'; payload: { wave: Wave; queue: Track[] } }
+  | { type: 'RESTORE_WAVE'; payload: { wave: Wave; queue: Track[]; trackId: string; seconds: number } }
   | { type: 'TOGGLE_SHUFFLE' }
   | { type: 'TOGGLE_REPEAT' }
 

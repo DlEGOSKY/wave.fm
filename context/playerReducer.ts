@@ -3,7 +3,7 @@ import { shuffle } from '@/lib/utils'
 
 export const initialPlayerState: PlayerState = {
   currentTrack: null, currentIndex: -1, queue: [], originalQueue: [],
-  isPlaying: false, volume: 80, currentTime: 0, duration: 0,
+  isPlaying: false, volume: 80, currentTime: 0, resumeAt: 0, duration: 0,
   activeWave: null, isLoading: false, isMuted: false, isShuffle: false,
   repeatMode: 'none', playbackRequested: false, playbackRevision: 0,
   playbackError: null, autoplayBlocked: false,
@@ -11,12 +11,20 @@ export const initialPlayerState: PlayerState = {
 const unique = (tracks: Track[]) => Array.from(new Map(tracks.map(t => [t.id, t])).values())
 function select(state: PlayerState, index: number): PlayerState {
   return { ...state, currentTrack: state.queue[index], currentIndex: index,
-    currentTime: 0, duration: 0, isPlaying: false, isLoading: true,
+    currentTime: 0, resumeAt: 0, duration: 0, isPlaying: false, isLoading: true,
     playbackRequested: true, playbackRevision: state.playbackRevision + 1,
     playbackError: null, autoplayBlocked: false }
 }
 export function playerReducer(state: PlayerState, action: PlayerAction): PlayerState {
   switch (action.type) {
+    case 'RESTORE_WAVE': {
+      const queue = unique(action.payload.queue)
+      if (!queue.length) return state
+      const index = queue.findIndex(track => track.id === action.payload.trackId)
+      const restored = select({ ...state, queue, originalQueue: queue, isShuffle: false, activeWave: action.payload.wave }, Math.max(0, index))
+      const seconds = index >= 0 && Number.isFinite(action.payload.seconds) ? Math.max(0, action.payload.seconds) : 0
+      return { ...restored, resumeAt: seconds }
+    }
     case 'PLAY_WAVE': {
       const originalQueue = unique(action.payload.queue)
       if (!originalQueue.length) return state

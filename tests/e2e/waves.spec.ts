@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { DEFAULT_SESSION, EDITORIAL_WAVES } from '../../lib/wave-sessions'
+import { getWaveById } from '../../lib/waves'
+// Deterministic UI tests. These fixtures do not verify YouTube metadata or media playback.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({ json: { catalogConfigured: false } }))
+  await page.route('https://www.youtube.com/iframe_api', route => route.abort())
+  await page.route('**/api/wave?**', route => {
+    const url = new URL(route.request().url())
+    const wave = getWaveById(url.searchParams.get('id')!)!
+    return route.fulfill({ json: { wave, tracks: [{ id: 'aaaaaaaaaaa', title: '[QA] Session fixture', channel: '[QA] Test channel', thumbnail: '', duration: 100 }], fromCache: false, partial: false, source: 'editorial' } })
+  })
+})
+test('offers six waves, filters by moment and has no horizontal overflow', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.featured-card')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Concentración', exact: true }).click()
+  await expect(page.locator('.featured-card')).toHaveCount(1)
+  await expect(page.locator('.featured-card')).toContainText('Focus Deep')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const results = await new AxeBuilder({ page }).include('.featured-waves').withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(results.violations).toEqual([])
+})
+test('saves custom settings, survives reload, shares and removes a wave', async ({ page }) => {
+  await page.goto('/wave/good-vibes')
+  await page.getByRole('button', { name: 'Sin voces', exact: true }).click()
+  await page.getByRole('button', { name: 'Alternativo', exact: true }).click()
+  await page.getByLabel('Nombre en tu biblioteca').fill('Mi mañana')
+  await page.getByRole('button', { name: 'Guardar wave', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Wave guardada' })).toBeVisible()
+  await page.getByRole('button', { name: 'Compartir wave' }).click()
+  await expect(page.getByLabel('Enlace a esta selección')).toHaveValue(/\/wave\/good-vibes\?vocals=instrumental&entry=1$/)
+  const scan = await new AxeBuilder({ page }).include('.wave-studio').withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(scan.violations).toEqual([])
+  await page.goto('/biblioteca')
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Mi mañana', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Mi mañana', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sin voces', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Alternativo', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.goto('/biblioteca')
+  await page.getByRole('button', { name: 'Quitar Mi mañana de tus waves', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Mi mañana', exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Mi mañana', exact: true })).toHaveCount(0)
+})
+test('opens a checkpoint and recovers after an initial provider error', async ({ page }) => {
+  await page.addInitScript(({ options }) => localStorage.setItem('wavefm:checkpoints:v1', JSON.stringify([{ waveId: 'focus-deep', options, trackId: 'aaaaaaaaaaa', seconds: 42, updatedAt: Date.now() }])), { options: DEFAULT_SESSION })
+  await page.goto('/wave/focus-deep')
+  await expect(page.getByRole('button', { name: 'Retomar en 0:42' })).toBeVisible()
+  let failed = false
+  await page.route('**/api/wave?**', async route => {
+    if (!failed) { failed = true; await route.fulfill({ status: 502, json: { error: 'El proveedor no está disponible. Reintenta.' } }); return }
+    await route.fallback()
+  })
+  await page.getByRole('button', { name: 'Entrar en la wave', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Configurar sesión' }).getByRole('alert')).toContainText('El proveedor no está disponible')
+  await page.getByRole('button', { name: 'Retomar en 0:42' }).click()
+  await expect(page.getByRole('heading', { name: '[QA] Session fixture', exact: true })).toBeVisible()
+  await expect(page.locator('.wave-player').getByRole('heading', { name: 'Focus Deep', exact: true })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Volver al inicio', exact: true })).toBeVisible()
+})
+test('all six editorial detail routes offer an explicit start', async ({ page }) => {
+  for (const wave of EDITORIAL_WAVES) {
+    await page.goto(`/wave/${wave.id}`)
+    await expect(page.getByRole('heading', { name: getWaveById(wave.id)!.name, exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Entrar en la wave', exact: true })).toBeEnabled()
+  }
+})

@@ -100,3 +100,37 @@ Capturas de la implementación real de enlaces:
 - [Formulario a 320 px CSS](screenshots/link-form-mobile-320.jpg)
 - [Formulario a 390 px CSS](screenshots/link-form-mobile-390.jpg)
 - [Formulario escritorio](screenshots/link-form-desktop.jpg)
+
+## Beta de sesiones: seis waves, biblioteca y recuperación
+
+Continuación del 28 de noviembre de 2026. La rama conserva las reparaciones anteriores y añade una primera experiencia de sesiones configurables.
+
+### Cambios entregados
+
+- Nueva portada con Night Drive, Focus Deep, Chill Wave, Jazz Cafe, Good Vibes y Gym Mode, filtrables por momento y con fichas adaptadas a móvil.
+- Tres videos públicos seleccionados por wave, algunos de larga duración. El servidor obtiene título y canal reales mediante oEmbed; no usa metadatos inventados ni necesita la clave de búsqueda. La disponibilidad final sigue dependiendo del reproductor y de YouTube.
+- Control de voces y punto de partida. El filtro selecciona videos instrumentales; no separa audio ni elimina voces de una grabación. La rotación cambia el primer video conservando el conjunto elegible.
+- Guardado de nombres y ajustes, reapertura desde biblioteca y enlaces compartibles que conservan los parámetros. Los enlaces generados desde localhost siguen siendo locales.
+- Recuperación de video y segundo guardado tras recargar. El checkpoint requiere reproducción confirmada; una selección que nunca empezó no sustituye el último punto válido. Si el video guardado ya no está disponible en la selección, comienza desde el primer video sin aplicar un tiempo ajeno.
+- Las seis colas editoriales son finitas y no solicitan ampliaciones automáticas mediante la API de búsqueda. Las otras waves conservan su fuente original y sus errores de configuración explícitos.
+- Integración opcional de Supabase: acceso por enlace de correo con PKCE, sincronización manual de nombres/ajustes y migración con RLS. La combinación de cambios es atómica y conserva marcas de borrado. Favoritos, historial y checkpoints permanecen locales.
+- Playwright, axe, pruebas de la migración en Postgres local con PGlite y workflow de GitHub Actions. El workflow verifica cambios; no despliega.
+
+### Verificación
+
+- **88 pruebas aprobadas en 13 archivos**, incluido el envío de `startSeconds` al SDK, cancelación de ajustes obsoletos, persistencia, metadatos reales frente a fallos, contratos de nube y aislamiento entre dos usuarios y el rol anónimo en Postgres local.
+- Lint completo aprobado; lint de los archivos ajustados durante la revisión aprobado. La compilación final de producción completó TypeScript y generó las páginas correctamente. El primer intento aislado encontró un bloqueo EPERM de Windows en `.next`; la compilación fuera del aislamiento se completó.
+- **16 casos de navegador cubiertos** entre Chromium, WebKit y móvil emulado a 320/390 px: seis fichas, filtros, guardado/recarga/borrado, parámetros compartidos, recuperación y escaneo axe en los componentes nuevos. Se corrigió la selección ambigua del aviso de error de Next y se verificaron de nuevo los cuatro casos de recuperación. El criterio de viewport comprueba la cabecera del reproductor: en 320 px, un aviso de conexión puede desplazar los detalles de la canción por debajo del primer pliegue.
+- El catálogo de esas pruebas está marcado como QA y el SDK se bloquea deliberadamente. Esas pruebas no se presentan como evidencia de reproducción o de disponibilidad musical real.
+- Las **seis rutas reales `/api/wave` respondieron 200**, con tres videos por wave, `source: editorial` y `partial: false`, sin `YOUTUBE_API_KEY`. Los resultados y títulos/canales obtenidos están en [editorial-smoke.json](editorial-smoke.json). No se utilizó el proxy de QA.
+- En Chrome real, Night Drive abrió **HOME – Resonance**, de Electronic Gems. El iframe mostró el video, el proveedor confirmó reproducción y la app avanzó hasta 0:18 antes de pausar. Después de recargar, **Retomar en 0:18** volvió a iniciar el mismo video y el contador real avanzó a 0:21; se dejó en pausa posteriormente. Chrome indicó actividad de audio; no se certificó percepción audible en los altavoces del usuario.
+- La inspección real permitió adelantar el botón de entrada junto al título y llevar la vista al reproductor tras iniciar. En móvil se redujo la decoración para priorizar información y controles.
+- La instalación de las dependencias terminó con **0 vulnerabilidades reportadas por npm audit**.
+
+### Pendiente de configuración externa
+
+No hay variables de Supabase ni una conexión de Supabase/Vercel confirmadas en este entorno. No se ha creado ni aplicado una migración en un proyecto remoto, enviado un correo de acceso, sincronizado una cuenta real ni publicado esta versión. La prueba SQL local modela `auth.uid()` y no sustituye la validación de Auth, correo, URLs de retorno y permisos del proyecto real.
+
+La búsqueda general y las otras doce waves siguen necesitando `YOUTUBE_API_KEY`. Para múltiples instancias quedan pendientes caché y límites compartidos. La app continúa usando video de YouTube; esta entrega no habilita audio independiente, descargas, reproducción de fondo ni un catálogo musical licenciado propio. Siguen pendientes las pruebas en móviles físicos.
+
+La compilación local se ofrece en `http://127.0.0.1:3005`; su disponibilidad depende del proceso. El lanzador `ABRIR-WAVE-FM.cmd` permite volver a iniciarlo. El procedimiento de configuración y los comandos de verificación están en [README.md](../README.md).

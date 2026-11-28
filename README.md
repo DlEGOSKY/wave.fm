@@ -1,12 +1,14 @@
 # Wave.fm
 
-Descubre videos musicales por mood y energía, busca canciones y organiza tu cola de YouTube. Favoritos, historial y estadísticas se guardan en el dispositivo; no hay cuentas ni sincronización remota.
+Entra en una wave, ajusta su recorrido y guarda tu selección. Inicio ofrece seis selecciones editoriales de videos públicos de YouTube, con metadatos consultados al proveedor. También puedes buscar videos, abrir enlaces y organizar tu biblioteca.
+
+Las waves guardadas, favoritos, historial y puntos de escucha funcionan localmente. La sincronización opcional de **nombres y ajustes de waves guardadas** está implementada con Supabase; requiere configurar un proyecto y aplicar la migración. Favoritos, historial y checkpoints siguen en el dispositivo.
 
 ## Abrir la vista local en Windows
 
 Haz doble clic en `ABRIR-WAVE-FM.cmd` y abre http://127.0.0.1:3005. El lanzador comprueba si Wave.fm está activa y, si hace falta, inicia el servidor. Mantén su ventana abierta mientras uses la aplicación. El enlace local deja de responder cuando se detiene ese proceso o se reinicia el equipo. No es una URL publicada.
 
-Para cargar música configura `YOUTUBE_API_KEY` en `.env.local` y reinicia el servidor. El lanzador no añade datos de ejemplo ni sustituye una credencial ausente.
+Las seis selecciones editoriales y los enlaces públicos funcionan sin la clave de búsqueda. Para habilitar búsquedas, el resto de waves y recomendaciones configura `YOUTUBE_API_KEY` en `.env.local` y reinicia el servidor. Ninguna ruta usa datos de QA como alternativa.
 
 ## Ejecutar
 
@@ -22,7 +24,7 @@ Copia `.env.example` a `.env.local` y configura `YOUTUBE_API_KEY` únicamente en
 npm run dev
 ```
 
-Abre http://localhost:3000. Sin clave puedes abrir enlaces públicos de YouTube y favoritos guardados. Las waves y las búsquedas mostrarán un error de configuración con reintento. No incorpora un catálogo falso como alternativa.
+Abre http://localhost:3000. Sin clave puedes abrir las seis selecciones editoriales, enlaces públicos y favoritos guardados. Las otras waves y las búsquedas explican la falta de configuración y permiten volver a las selecciones de Inicio.
 
 ```sh
 npm test
@@ -38,13 +40,45 @@ Se usa webpack explícitamente para que la compilación sea reproducible en este
 
 Desde Inicio, Explorar o `/reproductor`, pega un enlace HTTPS de un video público de YouTube y pulsa **Comprobar enlace**. Wave.fm consulta los metadatos reales de YouTube, muestra título/canal y espera a que pulses **Reproducir video**. El video usa el mismo iframe visible, con sus controles y recuperación de autoplay.
 
-Este flujo usa el [endpoint oEmbed registrado por YouTube](https://oembed.com/providers.json) y no necesita `YOUTUBE_API_KEY`. No busca videos ni reemplaza la configuración del catálogo: waves, búsqueda y recomendaciones siguen usando YouTube Data API. Los videos privados, eliminados, con restricciones o sin permiso de inserción pueden no reproducirse. El flujo respeta las restricciones del proveedor.
+Este flujo usa el [endpoint oEmbed registrado por YouTube](https://oembed.com/providers.json) y no necesita `YOUTUBE_API_KEY`. El mismo endpoint verifica los IDs seleccionados para las seis waves editoriales. Las búsquedas, otras waves y recomendaciones siguen usando YouTube Data API. Los videos privados, eliminados, con restricciones o sin permiso de inserción pueden no reproducirse. Una respuesta oEmbed válida no certifica reproducción en todos los dispositivos o regiones.
 
 Se aceptan enlaces de video `watch`, `youtu.be`, `shorts`, `live` y `embed` de los hosts admitidos. El servidor valida el host y el ID y consulta solo una dirección fija de YouTube, sin seguir redirecciones ni insertar el HTML devuelto. Se descartan los parámetros de seguimiento. No se consultan las URLs arbitrarias que introduzca el usuario.
 
 La duración se obtiene del reproductor cuando está listo. Los enlaces se pueden guardar como favoritos y aparecen en el historial tras confirmar reproducción. Una selección personal no inventa una wave ni un estado de ánimo; las estadísticas de tiempo continúan correspondiendo a waves.
 
-`/api/status` indica únicamente si existe la configuración del catálogo; no certifica validez de clave, cuota o disponibilidad. La interfaz avisa cuando falta la configuración y permite abrir un enlace de forma explícita.
+`/api/status` indica únicamente si existe la configuración de búsqueda; no certifica validez de clave, cuota o disponibilidad. La interfaz explica qué funciones siguen disponibles.
+
+## Sesiones y biblioteca
+
+- Inicio destaca Night Drive, Focus Deep, Chill Wave, Jazz Cafe, Good Vibes y Gym Mode. Los IDs y perfiles se mantienen en `lib/wave-sessions.ts`; los títulos y canales proceden de YouTube, con caché de 30 minutos.
+- Cada wave tiene tres videos seleccionados; algunos son sesiones largas. El filtro instrumental puede reducir esa selección. La cola es finita y no se amplía mediante búsquedas automáticas.
+- **Punto de partida** rota la selección; **Sin voces** filtra los videos marcados como instrumentales. No procesa ni separa el audio. Los ajustes compartidos se codifican en `vocals` y `entry` dentro de la URL; no contienen historial ni información de cuenta.
+- Guarda una wave con nombre propio desde su ficha. La biblioteca conserva nombres y ajustes; al eliminar se guarda una marca de borrado para evitar que un dispositivo antiguo la restaure al sincronizar.
+- Los checkpoints solo se crean tras reproducción confirmada y se actualizan cada cinco segundos, al pausar o salir de la página. **Retomar** envía el video y `startSeconds` al reproductor real. Si ese video ya no está en la selección, empieza desde el primer video disponible sin aplicar el tiempo a otra canción.
+- Compartir desde una vista local genera un enlace local. Para abrirlo desde otros dispositivos hace falta una URL publicada.
+
+## Sincronización opcional con Supabase
+
+1. En un proyecto de desarrollo de Supabase, aplica `supabase/migrations/202611280001_saved_waves.sql` y verifica las políticas antes de producción.
+2. Configura `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` y en el alojamiento. Utiliza exclusivamente la clave pública publicable, nunca `service_role` ni una clave secreta en variables `NEXT_PUBLIC_`.
+3. Habilita acceso por correo y autoriza la URL de retorno `/biblioteca` para el origen real, por ejemplo `http://127.0.0.1:3005/biblioteca`. Reinicia/recompila después de cambiar variables públicas.
+4. En Biblioteca, solicita un enlace de acceso y ábrelo en el mismo navegador. **Sincronizar mis waves** combina explícitamente la biblioteca local con esa cuenta. No hay subidas automáticas ni envíos de favoritos, historial, checkpoints o metadatos de YouTube.
+
+La tabla usa RLS por `auth.uid()`, y la función de sincronización ejecuta con los permisos del usuario. Los cambios se combinan atómicamente por marca de tiempo; una eliminación prevalece sobre una edición antigua. Las pruebas ejecutan la migración en Postgres local mediante PGlite y verifican dos usuarios y un rol anónimo. Eso no sustituye probar Auth/correo y la configuración del proyecto Supabase real.
+
+Sin variables públicas, Biblioteca muestra únicamente el almacenamiento local. No se crea una cuenta ni un servicio remoto automáticamente.
+
+## Pruebas de navegador e integración continua
+
+```sh
+npm run build
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+Playwright inicia una instancia de producción aislada en `http://127.0.0.1:3010` y la detiene al terminar. Comprueba las seis fichas, filtros, guardado/recarga/borrado, ajustes compartidos, errores recuperables, checkpoints, accesibilidad con axe y anchos de 320/390 px. Chromium y WebKit son motores de prueba; la emulación no certifica móviles físicos.
+
+Estas pruebas sustituyen explícitamente las respuestas de catálogo y bloquean la carga del SDK de YouTube. Verifican la interfaz, no reproducción, audio ni metadatos reales. Los tests del SDK comprueban las órdenes y las carreras de reproducción por separado. El workflow `.github/workflows/quality.yml` ejecuta tipos, lint, tests, build y pruebas de navegador al subir cambios o abrir una PR; no despliega.
 
 ## Arquitectura
 

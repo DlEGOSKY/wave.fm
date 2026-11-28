@@ -30,8 +30,10 @@ export function readList<T>(key: string, valid: (value: unknown) => value is T):
 }
 export function writeList<T>(key: string, list: T[]) {
   memory.set(key, list)
-  try { localStorage.setItem(key, JSON.stringify(list)); volatileKeys.delete(key) } catch { volatileKeys.add(key) }
+  let persisted = false
+  try { localStorage.setItem(key, JSON.stringify(list)); volatileKeys.delete(key); persisted = true } catch { volatileKeys.add(key) }
   window.dispatchEvent(new CustomEvent(EVENT, { detail: key }))
+  return persisted
 }
 export function useLocalList<T>(key: string, valid: (value: unknown) => value is T) {
   const [items, setItems] = useState<T[]>([])

@@ -22,7 +22,7 @@ if (!existsSync(path.join(root, '.next/BUILD_ID'))) {
   if (build.status !== 0) process.exit(build.status ?? 1)
 }
 console.log(`Abre ${url}. Mantén esta ventana abierta mientras uses la aplicación.`)
-console.log('La búsqueda de música requiere YOUTUBE_API_KEY en .env.local.')
+console.log('Las seis selecciones editoriales funcionan sin clave. La búsqueda general requiere YOUTUBE_API_KEY en .env.local.')
 const server = spawn(process.execPath, [next, 'start', '-H', '127.0.0.1', '-p', '3005'], { cwd: root, stdio: 'inherit' })
 server.on('error', () => { console.error('No se pudo iniciar el servidor local.'); process.exitCode = 1 })
 server.on('exit', code => { process.exitCode = code ?? 0 })

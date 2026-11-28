@@ -57,7 +57,7 @@ it('retries a failed initial wave and makes partial load visible', async () => {
 it('has one queue extension owner even with multiple consumers and retains the queue on failure', async () => {
   vi.mocked(fetchRelated).mockRejectedValue(new Error('recommendations unavailable'))
   render(<PlayerProvider><WaveQueueProvider><Probe /><Probe /></WaveQueueProvider></PlayerProvider>)
-  await act(async () => player.playWave(WAVES[0], [track]))
+  await act(async () => player.playWave(WAVES[3], [track]))
   expect(fetchRelated).toHaveBeenCalledTimes(1)
   expect(player.state.queue).toEqual([track])
   expect(queue.queueWarning).toContain('unavailable')

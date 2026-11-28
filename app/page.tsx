@@ -9,6 +9,8 @@ import { usePlayer } from '@/context/PlayerContext'
 import WaveGrid from '@/components/waves/WaveGrid'
 import WaveAnimation from '@/components/ui/WaveAnimation'
 import { useRouter } from 'next/navigation'
+import FeaturedWaves from '@/components/waves/FeaturedWaves'
+import SavedWaveLibrary from '@/components/waves/SavedWaveLibrary'
 
 // Banner de wave activa
 function ActiveWaveBanner() {
@@ -78,17 +80,18 @@ export default function HomePage() {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="home-hero mb-8"
         >
-          <p className="eyebrow">18 WAVES · UN MOMENTO PARA TI</p>
+          <p className="eyebrow">MUSIC FOR YOUR MOMENT</p>
           <h1 className="home-title">Encuentra tu<br /><span>frecuencia.</span></h1>
           <p className="text-sm text-wave-muted">
-            Elige cómo te sientes. Descubre lo que suena contigo.
+            Entra en una selección, hazla tuya y vuelve a ella cuando quieras.
           </p>
         </motion.div>
       )}
 
-      <CatalogNotice />
+      <FeaturedWaves />
+      <SavedWaveLibrary compact />
+      <details className="discovery-details"><summary>Explora más sonidos</summary><CatalogNotice /><WaveGrid /></details>
       <YouTubeLinkForm />
-      <WaveGrid />
     </div>
   )
 }
