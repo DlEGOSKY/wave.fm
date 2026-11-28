@@ -64,6 +64,8 @@ La duración se obtiene del reproductor cuando está listo. Los enlaces se puede
 3. Habilita acceso por correo y autoriza la URL de retorno `/biblioteca` para el origen real, por ejemplo `http://127.0.0.1:3005/biblioteca`. Reinicia/recompila después de cambiar variables públicas.
 4. En Biblioteca, solicita un enlace de acceso y ábrelo en el mismo navegador. **Sincronizar mis waves** combina explícitamente la biblioteca local con esa cuenta. No hay subidas automáticas ni envíos de favoritos, historial, checkpoints o metadatos de YouTube.
 
+Para admitir correos de usuarios externos al equipo hace falta un proveedor SMTP propio. El [remitente predeterminado de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) solo permite destinatarios del equipo del proyecto y actualmente limita el envío a dos mensajes por hora. La configuración de Auth por sí sola no habilita un registro público por correo.
+
 La tabla usa RLS por `auth.uid()`, y la función de sincronización ejecuta con los permisos del usuario. Los cambios se combinan atómicamente por marca de tiempo; una eliminación prevalece sobre una edición antigua. Las pruebas ejecutan la migración en Postgres local mediante PGlite y verifican dos usuarios y un rol anónimo. Eso no sustituye probar Auth/correo y la configuración del proyecto Supabase real.
 
 Sin variables públicas, Biblioteca muestra únicamente el almacenamiento local. No se crea una cuenta ni un servicio remoto automáticamente.
@@ -145,6 +147,8 @@ El comando verifica portada, biblioteca, contrato de configuración y las seis r
 
 La beta se publicó el 28 de noviembre de 2026 en [wave-fm-five.vercel.app](https://wave-fm-five.vercel.app/), desde `main`, tras integrar la [PR #1](https://github.com/DlEGOSKY/wave.fm/pull/1). El proyecto existente de Vercel es `dlegoskys-projects/wave-fm` y su integración con GitHub despliega los cambios de `main`.
 
-La verificación pública comprobó las seis selecciones editoriales completas, una búsqueda real y reproducción de un video en el iframe. YouTube ya estaba configurado en producción; la configuración local puede seguir vacía. Supabase sigue pendiente de conexión/configuración: la biblioteca publicada conserva los datos en el navegador.
+La verificación pública comprobó las seis selecciones editoriales completas, una búsqueda real y reproducción de un video en el iframe. YouTube ya estaba configurado en producción; la configuración local puede seguir vacía.
+
+Supabase `wave-fm` ya tiene aplicada la migración, RLS y el retorno a `https://wave-fm-five.vercel.app/biblioteca`. Las dos variables públicas están guardadas en Production de Vercel. La republicación del 29 de noviembre terminó correctamente y la biblioteca pública muestra el acceso por correo. El acceso y la sincronización con una cuenta real siguen pendientes de comprobar. El proyecto usa el remitente de pruebas de Supabase; antes de admitir usuarios externos necesita SMTP propio.
 
 La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline. Los resultados y límites de la verificación están en [docs/ENTREGA.md](docs/ENTREGA.md).

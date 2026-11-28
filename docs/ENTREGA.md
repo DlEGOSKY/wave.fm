@@ -148,3 +148,18 @@ Esta sección actualiza el estado local descrito arriba. La [PR #1](https://gith
 - La biblioteca pública respondió 200 y mostró el aviso de almacenamiento en el navegador. **Supabase todavía no está conectado ni configurado** en producción. No se creó una cuenta, no se aplicó la migración en un servicio remoto y no se simuló sincronización entre dispositivos.
 
 El único acceso de cuenta pendiente para activar la biblioteca remota es Supabase; los nombres de proyectos de Vercel ya se identificaron automáticamente mediante la integración de GitHub. Las notas anteriores sobre falta de clave se referían al entorno local, no al despliegue publicado.
+
+## Configuración remota de Supabase — 29 de noviembre de 2026
+
+Esta sección actualiza el estado de Supabase descrito arriba. El proyecto `wave-fm`, referencia `dyzsqycwikoezxkwssgt`, está saludable en Frankfurt (`eu-central-1`), dentro de la organización existente y con plan gratuito. La contraseña de base de datos la introdujo el usuario; no se obtuvo ni se guardó en el repositorio.
+
+- Se aplicó `supabase/migrations/202611280001_saved_waves.sql` desde SQL Editor. La comprobación del servidor confirmó RLS activo, ausencia de permiso de lectura para `anon`, ausencia de ejecución anónima y ejecución de la función para `authenticated`.
+- Dos llamadas HTTP reales con la clave publicable, sin sesión, recibieron **401 / 42501**: lectura de `saved_waves` y ejecución de `merge_saved_waves` con una lista vacía. No se insertaron datos de prueba ni se crearon usuarios.
+- Auth respondió 200 y confirmó email habilitado, registro habilitado y confirmación de correo obligatoria. Site URL es `https://wave-fm-five.vercel.app`; el único retorno autorizado es `https://wave-fm-five.vercel.app/biblioteca`.
+- Se guardaron `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` como Config en **Production** del proyecto existente de Vercel. No se leyó ninguna clave secreta de Supabase ni la credencial de YouTube.
+- Tras completar el usuario la verificación de identidad solicitada por Vercel, el despliegue de producción [DKMxVj92xD55mrWNxxfjtEQsc3SK](https://vercel.com/dlegoskys-projects/wave-fm/DKMxVj92xD55mrWNxxfjtEQsc3SK) terminó **Ready**, en 48 segundos, desde `548eb250510cdd55f0eff7cec887a72061aeb5ef`, y recibió el dominio público habitual. No se eludió la verificación de identidad.
+- La biblioteca pública muestra **Lleva tus waves contigo**, el campo de correo y el botón de acceso. Se comprobó que el botón se habilita con una dirección de formato válido y se dejó el campo vacío, sin enviar mensajes ni crear cuentas. La consola no registró errores. Una sincronización real aún no se ha validado.
+- Después de la republicación, `check:deployment` aprobó las nueve comprobaciones HTTP: portada, biblioteca, estado y las seis waves editoriales completas, cada una con tres videos reales. No se repitió la prueba de reproducción audible ni se probaron dispositivos físicos.
+- SMTP propio no está configurado. Según la [documentación oficial de Supabase](https://supabase.com/docs/guides/auth/auth-smtp), el remitente incluido sirve para pruebas con miembros del equipo, con un límite actual de dos mensajes por hora. Antes de abrir registro por correo al público hace falta configurar un remitente SMTP propio y comprobar entrega y acceso.
+
+Las pruebas anteriores de aislamiento entre usuarios corresponden a Postgres local. Las comprobaciones remotas anteriores confirman configuración y rechazo anónimo; no sustituyen un inicio de sesión y una sincronización de extremo a extremo.
