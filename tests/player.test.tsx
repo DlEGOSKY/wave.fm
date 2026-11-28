@@ -42,6 +42,21 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers() })
 describe('YouTube lifecycle and real commands', () => {
+  it('does not reload, pause or seek the provider when the queue is reordered', async () => {
+    render(<Harness />)
+    act(() => context.playWave(WAVES[0], [a, b]))
+    await sdkReady()
+    event(1)
+    act(() => context.dispatch({ type: 'SET_CURRENT_TIME', payload: 42 }))
+    const calls = { load: fake.loadVideoById.mock.calls.length, pause: fake.pauseVideo.mock.calls.length, seek: fake.seekTo.mock.calls.length }
+    act(() => context.dispatch({ type: 'MOVE_QUEUED_TRACK', payload: { id: b.id, toIndex: 0 } }))
+    expect(fake.loadVideoById).toHaveBeenCalledTimes(calls.load)
+    expect(fake.pauseVideo).toHaveBeenCalledTimes(calls.pause)
+    expect(fake.seekTo).toHaveBeenCalledTimes(calls.seek)
+    expect(context.state.currentTime).toBe(42)
+    expect(context.state.isPlaying).toBe(true)
+    expect(context.state.queue[context.state.currentIndex]).toBe(a)
+  })
   it('passes the restored second to the provider when the SDK becomes ready', async () => {
     render(<Harness />)
     act(() => context.playWave(WAVES[0], [a, b], { trackId: b.id, seconds: 42 }))

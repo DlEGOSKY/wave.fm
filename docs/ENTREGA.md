@@ -163,3 +163,18 @@ Esta sección actualiza el estado de Supabase descrito arriba. El proyecto `wave
 - SMTP propio no está configurado. Según la [documentación oficial de Supabase](https://supabase.com/docs/guides/auth/auth-smtp), el remitente incluido sirve para pruebas con miembros del equipo, con un límite actual de dos mensajes por hora. Antes de abrir registro por correo al público hace falta configurar un remitente SMTP propio y comprobar entrega y acceso.
 
 Las pruebas anteriores de aislamiento entre usuarios corresponden a Postgres local. Las comprobaciones remotas anteriores confirman configuración y rechazo anónimo; no sustituyen un inicio de sesión y una sincronización de extremo a extremo.
+
+## Inicio, identidad visual y cola — 29 de noviembre de 2026
+
+La portada ahora ofrece escucha directa, una sesión activa o el último checkpoint confirmado antes del catálogo. El acceso rápido restaura los ajustes y el video guardados; el reproductor y sus errores siguen siendo los mismos que en las fichas. El filtro general se llama **Todas**, sin presentarse como recomendación personal.
+
+- Seis ilustraciones SVG originales: carretera nocturna, arquitectura de concentración, olas, vinilo/café, sol y trazos de energía. Se reutilizan en las fichas, la biblioteca y el reproductor, como identidad de la wave y no como portada oficial de los videos.
+- Jerarquía más compacta, superficies oscuras con acentos crema/salvia, fichas con estilos musicales y una acción de escucha visible en la primera pantalla de los viewports probados.
+- Cola reorganizable mediante flechas, controles táctiles de al menos 44 px, anuncios de posición, foco estable tras mover una fila y retorno al botón de apertura al cerrar con Escape, también en WebKit. El orden manual desactiva shuffle y se conserva durante la sesión; no se guarda como ajuste de la wave.
+- El reproductor comparte la ilustración de la selección, muestra la posición en el recorrido y explica los atajos de teclado existentes.
+
+Verificación local final: **91 pruebas en 13 archivos**, lint y compilación de producción aprobados; **24 casos de Playwright aprobados** en Chromium, WebKit y móvil emulado a 320/390 px. Las regresiones nuevas comprueban recuperación directa desde Inicio, el orden de la cola, foco, Escape, accesibilidad con axe y ausencia de recarga/pausa/seek del proveedor al reordenar. Los casos de navegador utilizan fixtures de catálogo y no certifican reproducción real.
+
+También se probó la vista de producción local con YouTube real: **HOME – Resonance** comenzó desde Inicio. Al mover el tercer video a la segunda posición, el elemento de video siguió con `paused: false` y avanzó de 9,66 a 17,04 segundos, manteniendo la selección. Después de pausar, volver a Inicio y recargar, **Retomar en 0:24** restauró la reproducción; se observó `paused: false` a 27,72 segundos y se dejó en pausa. La consola no registró errores. No se certificaron altavoces audibles ni dispositivos físicos.
+
+Esta iteración utiliza los componentes y herramientas del proyecto. La configuración de correo propio, observabilidad externa, límites compartidos y ampliación del catálogo queda como trabajo posterior; no se han activado cuentas o planes nuevos. La prueba de inicio de sesión y sincronización de una cuenta real sigue pendiente.

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/wave?**', route => {
     const url = new URL(route.request().url())
     const wave = getWaveById(url.searchParams.get('id')!)!
-    return route.fulfill({ json: { wave, tracks: [{ id: 'aaaaaaaaaaa', title: '[QA] Session fixture', channel: '[QA] Test channel', thumbnail: '', duration: 100 }], fromCache: false, partial: false, source: 'editorial' } })
+    return route.fulfill({ json: { wave, tracks: [{ id: 'aaaaaaaaaaa', title: '[QA] Session fixture', channel: '[QA] Test channel', thumbnail: '', duration: 100 }, { id: 'bbbbbbbbbbb', title: '[QA] Second video', channel: '[QA] Test channel', thumbnail: '', duration: 90 }, { id: 'ccccccccccc', title: '[QA] Third video', channel: '[QA] Test channel', thumbnail: '', duration: 80 }], fromCache: false, partial: false, source: 'editorial' } })
   })
 })
 test('offers six waves, filters by moment and has no horizontal overflow', async ({ page }) => {
@@ -21,6 +21,42 @@ test('offers six waves, filters by moment and has no horizontal overflow', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   const results = await new AxeBuilder({ page }).include('.featured-waves').withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(results.violations).toEqual([])
+})
+
+test('starts listening from the first screen and keeps queue edits accessible', async ({ page }) => {
+  await page.goto('/')
+  const start = page.getByRole('button', { name: 'Escuchar Night Drive', exact: true })
+  await expect(start).toBeInViewport()
+  const homeScan = await new AxeBuilder({ page }).include('.home-listening').withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(homeScan.violations).toEqual([])
+  await start.click()
+  await expect(page.locator('.wave-player').getByRole('heading', { name: '[QA] Session fixture', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Cola (3)', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cola de reproducción' })
+  await dialog.getByRole('button', { name: 'Subir [QA] Third video', exact: true }).click()
+  await expect(dialog.locator('.queue-item').nth(1)).toHaveAttribute('data-track-id', 'ccccccccccc')
+  await expect(dialog.getByRole('status')).toContainText('posición 2 de 3')
+  await expect(dialog.getByRole('button', { name: 'Subir [QA] Third video', exact: true })).toBeFocused()
+  await expect(page.locator('.now-playing h2')).toHaveText('[QA] Session fixture')
+  const queueScan = await new AxeBuilder({ page }).include('.queue-panel').withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(queueScan.violations).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Cola (3)', exact: true })).toBeFocused()
+})
+
+test('resumes the latest checkpoint directly from home with its saved settings', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wavefm:checkpoints:v1', JSON.stringify([
+    { waveId: 'night-drive', options: { vocals: 'all', entry: 0 }, trackId: 'aaaaaaaaaaa', seconds: 12, updatedAt: 100 },
+    { waveId: 'focus-deep', options: { vocals: 'instrumental', entry: 1 }, trackId: 'bbbbbbbbbbb', seconds: 42, updatedAt: 200 },
+  ])))
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Tu próxima escucha' })).toContainText('Focus Deep')
+  await page.getByRole('button', { name: 'Retomar en 0:42', exact: true }).click()
+  await expect(page).toHaveURL(/\/wave\/focus-deep\?vocals=instrumental&entry=1$/)
+  await expect(page.locator('.now-playing h2')).toHaveText('[QA] Second video')
+  await expect(page.getByRole('button', { name: 'Sin voces', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Alternativo', exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 test('saves custom settings, survives reload, shares and removes a wave', async ({ page }) => {
   await page.goto('/wave/good-vibes')

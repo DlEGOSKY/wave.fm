@@ -50,6 +50,9 @@ La duración se obtiene del reproductor cuando está listo. Los enlaces se puede
 
 ## Sesiones y biblioteca
 
+- Inicio prioriza la sesión activa o el último punto de escucha confirmado. **Escuchar** inicia Night Drive desde la portada; **Retomar** abre directamente la última wave con sus ajustes y segundo guardados. El proveedor puede solicitar un gesto adicional para permitir autoplay.
+- Cada una de las seis waves tiene una ilustración vectorial original, compartida entre Inicio, la ficha, la biblioteca y el reproductor. No se presenta como portada oficial de sus videos.
+- En **Cola**, las flechas cambian el orden de los videos durante la sesión, conservando el video activo y el segundo de escucha. El orden manual desactiva shuffle y se usa como base al volver a activarlo. No modifica la selección editorial guardada ni persiste tras recargar. Los controles son accesibles con teclado; Escape cierra el panel y devuelve el foco al botón que lo abrió.
 - Inicio destaca Night Drive, Focus Deep, Chill Wave, Jazz Cafe, Good Vibes y Gym Mode. Los IDs y perfiles se mantienen en `lib/wave-sessions.ts`; los títulos y canales proceden de YouTube, con caché de 30 minutos.
 - Cada wave tiene tres videos seleccionados; algunos son sesiones largas. El filtro instrumental puede reducir esa selección. La cola es finita y no se amplía mediante búsquedas automáticas.
 - **Punto de partida** rota la selección; **Sin voces** filtra los videos marcados como instrumentales. No procesa ni separa el audio. Los ajustes compartidos se codifican en `vocals` y `entry` dentro de la URL; no contienen historial ni información de cuenta.

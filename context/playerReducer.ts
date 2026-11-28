@@ -47,6 +47,17 @@ export function playerReducer(state: PlayerState, action: PlayerAction): PlayerS
     case 'APPEND_QUEUE':
       return { ...state, queue: unique([...state.queue, ...action.payload]),
         originalQueue: unique([...state.originalQueue, ...action.payload]) }
+    case 'MOVE_QUEUED_TRACK': {
+      const { id, toIndex } = action.payload
+      const fromIndex = state.queue.findIndex(track => track.id === id)
+      if (fromIndex < 0 || !Number.isInteger(toIndex) || toIndex < 0 || toIndex >= state.queue.length || fromIndex === toIndex) return state
+      const queue = [...state.queue]
+      queue.splice(toIndex, 0, queue.splice(fromIndex, 1)[0])
+      // A manual order becomes the base order. Keep the current track reference,
+      // time and playback revision so the YouTube engine does not reload it.
+      return { ...state, queue, originalQueue: queue, isShuffle: false,
+        currentIndex: queue.findIndex(track => track.id === state.currentTrack?.id) }
+    }
     case 'TRACK_ENDED':
     case 'NEXT_TRACK': {
       if (!state.queue.length) return state

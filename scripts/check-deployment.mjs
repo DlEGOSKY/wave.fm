@@ -16,8 +16,8 @@ async function check(name, run) {
 }
 await check('home', async () => {
   const html = await (await request('/')).text()
-  if (!html.includes('Un momento. Una wave.') || !html.includes('Configurar sesión') && !html.includes('featured-waves')) throw new Error('The sessions beta is not being served.')
-  return 'sessions beta is served'
+  if (!html.includes('Un momento. Una wave.') || !html.includes('home-listening') || !html.includes('data-artwork="focus-deep"')) throw new Error('The redesigned listening home is not being served.')
+  return 'listening home and original wave artwork are served'
 })
 await check('library', async () => {
   const html = await (await request('/biblioteca')).text()
