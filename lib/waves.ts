@@ -237,3 +237,8 @@ export const WAVES: Wave[] = [
 export function getWaveById(id: string): Wave | undefined {
   return WAVES.find((w) => w.id === id)
 }
+export const PERSONAL_SELECTION_VIEW = {
+  name: 'Tu selección', tagline: 'Los videos que tú eliges.',
+  gradient: 'linear-gradient(135deg, #1A0A2E 0%, #0D0A1A 100%)',
+  color: { primary: '#7C3AED', secondary: '#C4B5FD', bg: '#0D0A1A', text: '#E8E0FF' },
+}

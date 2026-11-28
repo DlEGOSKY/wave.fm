@@ -9,16 +9,18 @@ export function useListeningRecorder() {
   const session = useRef<MoodEntry | null>(null)
   const recordedRevision = useRef(-1)
   useEffect(() => {
-    if (!state.isPlaying || !state.currentTrack || !state.activeWave) return
-    const waveId = state.activeWave.id
-    if (session.current?.waveId !== waveId) session.current = { waveId, timestamp: Date.now(), duration: 0, tracksPlayed: 0 }
+    if (!state.isPlaying || !state.currentTrack) return
+    const waveId = state.activeWave?.id ?? null
+    if (!waveId) session.current = null
+    else if (session.current?.waveId !== waveId) session.current = { waveId, timestamp: Date.now(), duration: 0, tracksPlayed: 0 }
     if (recordedRevision.current !== state.playbackRevision) {
       recordedRevision.current = state.playbackRevision
-      session.current.tracksPlayed++
+      if (session.current) session.current.tracksPlayed++
       const track = state.currentTrack
       const history = readList('wavefm:historial', isHistorialEntry)
       writeList('wavefm:historial', [{ track, waveId, timestamp: Date.now() }, ...history.filter(e => e.track.id !== track.id)].slice(0, 100))
     }
+    if (!waveId) return
     let last = performance.now()
     const save = () => {
       const now = performance.now()

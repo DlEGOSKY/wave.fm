@@ -9,6 +9,8 @@ import { fetchSearch } from '@/lib/api'
 import { applyWaveColors } from '@/lib/utils'
 import { WAVES } from '@/lib/waves'
 import { Track } from '@/types/wave'
+import YouTubeLinkForm from '@/components/player/YouTubeLinkForm'
+import CatalogNotice from '@/components/ui/CatalogNotice'
 import Image from 'next/image'
 
 
@@ -125,6 +127,8 @@ function ExplorarContent() {
         Explorar
       </h1>
 
+      <CatalogNotice />
+      <YouTubeLinkForm />
       {/* Buscador */}
       <div className="relative mb-8">
         <div className="flex items-center gap-3 w-full h-12 rounded-xl px-4 border transition-colors"

@@ -109,7 +109,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <main id="main-content" className="page-content" tabIndex={-1}>{children}</main>
           <VideoDock />
         </div>
-        {state.currentTrack && !pathname.startsWith('/wave/') && <MiniPlayer />}
+        {state.currentTrack && !pathname.startsWith('/wave/') && pathname !== '/reproductor' && <MiniPlayer />}
       </div>
     </div>
   </ToastProvider></MotionConfig>

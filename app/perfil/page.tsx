@@ -138,7 +138,7 @@ export default function PerfilPage() {
           </svg>
           <p className="text-sm text-wave-muted">Aún no hay estadísticas.</p>
           <p className="text-xs text-wave-muted opacity-60 text-center">
-            Tus datos se guardan en este dispositivo. Las estadísticas empiezan cuando YouTube confirma la reproducción.
+            Tus datos se guardan en este dispositivo. Las estadísticas de tiempo corresponden a las waves. Los videos por enlace quedan en el historial.
           </p>
         </div>
       ) : (
@@ -146,11 +146,11 @@ export default function PerfilPage() {
           {/* Métricas principales */}
           <div>
             <p className="text-[10px] font-medium tracking-widest uppercase text-wave-muted mb-3">
-              Tu sonido en números
+              Tus waves en números
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricCard
-                label="Tiempo total"
+                label="Tiempo en waves"
                 value={fmtDur(stats.totalSegundos)}
               />
               <MetricCard

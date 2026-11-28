@@ -67,3 +67,36 @@ La procedencia y alternativas estáticas están en [RECURSOS.md](RECURSOS.md).
 Los datos históricos anteriores se conservan: los totales ya guardados pudieron incluir pausas y no pueden corregirse retroactivamente sin inventar información. El nuevo muestreo excluye pausas/buffering y limita suspensiones largas; puede infracontar reproducción en segundo plano cuando el navegador limita temporizadores. No constituye una medición de audio audible.
 
 Las instrucciones reproducibles de instalación, QA y despliegue están en [README.md](../README.md).
+
+
+## Continuación del 28 de noviembre de 2026
+
+Se añadió un flujo explícito para abrir enlaces públicos de YouTube sin la clave de búsqueda. No utiliza el proxy ni un catálogo de QA: `/api/video` consulta el endpoint oEmbed de YouTube y devuelve únicamente ID, título y canal reales, miniatura del proveedor y duración inicialmente desconocida. La respuesta de prueba real del video `M7lc1UVf-VE` fue HTTP 200, con el título “YouTube Developers Live: Embedded Web Player Customization”, de Google for Developers.
+
+- Formulario en Inicio, Explorar y la nueva página `/reproductor`, con comprobación, vista previa y elección explícita de reproducir.
+- Validación estricta de enlaces, solicitudes cancelables, errores recuperables y protección contra consultar direcciones arbitrarias. Nunca se inserta HTML procedente de oEmbed.
+- La nueva vista mantiene el video seleccionado al volver desde inicio o biblioteca. Reproducir un favorito sin una wave activa abre una selección personal.
+- Los enlaces solo se registran en historial tras reproducción confirmada. No generan estadísticas de una wave o mood ficticios ni intentan extender automáticamente la cola mediante una API sin configurar.
+- Aviso de configuración en Inicio/Explorar y una salida por enlace en la pantalla de error de una wave. `/api/status` expone solo un booleano de configuración, sin secretos ni promesa de salud del proveedor.
+- Las pruebas añadidas cubren enlaces válidos, URLs engañosas, SSRF, respuestas del proveedor, timeout, metadatos incompletos, cancelación del formulario, confirmación explícita de reproducción e historial personal.
+
+La clave del catálogo sigue sin estar configurada localmente. El nuevo flujo no resuelve esa configuración ni sustituye búsquedas por un catálogo simulado. Se conserva la necesidad de validar el backend de waves con una clave real y los dispositivos físicos.
+
+
+Validación de esta continuación:
+
+- **63 pruebas aprobadas en 9 archivos**, type-check y lint sin errores ni avisos, y build de producción aprobado.
+- Aplicación real: `/api/status` respondió 200 con `catalogConfigured: false`; `/api/video` devolvió 200 con los metadatos reales del video público y `fromCache: false`. Un dominio ajeno fue rechazado con 400 antes de consultar al proveedor. `/reproductor` respondió 200.
+- En navegador se introdujo el enlace, se verificó la vista previa y se inició el iframe real: el elemento `video` mostró `paused: false`, `readyState: 4` y progreso de 8,6 s. No se utilizó el proxy del puerto 3006 ni respuestas simuladas para esta prueba. Se pausó después de comprobar el avance; no se certificó audio audible ni móviles físicos.
+- Favoritos e historial se actualizaron; al navegar a biblioteca se conservó el único iframe `widget2`. La prueba se hizo con una instancia normal de la app en el puerto 3007 para no modificar el almacenamiento de la vista principal. Esa instancia temporal se detuvo al terminar.
+- Formulario verificado a 320 y 390 px CSS, con ancho de desplazamiento igual al viewport; controles de 44 px y consola sin errores/avisos en la vista principal.
+- La vista principal queda en el puerto 3005. Los cambios siguen en una rama local, sin publicación.
+
+Capturas de la implementación real de enlaces:
+
+- [Vista previa con metadatos reales](screenshots/link-preview-real.jpg)
+- [Reproductor con enlace real](screenshots/link-player-real-desktop.jpg)
+- [Inicio con aviso y formulario](screenshots/home-links-desktop.jpg)
+- [Formulario a 320 px CSS](screenshots/link-form-mobile-320.jpg)
+- [Formulario a 390 px CSS](screenshots/link-form-mobile-390.jpg)
+- [Formulario escritorio](screenshots/link-form-desktop.jpg)

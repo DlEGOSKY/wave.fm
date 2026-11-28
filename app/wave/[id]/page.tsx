@@ -21,7 +21,7 @@ export default function WavePage() {
     return cancelWave
   }, [wave, enterWave, cancelWave])
   if (!wave) return <section className="empty-state"><h1>Wave no encontrada</h1><Link href="/">Elegir una wave</Link></section>
-  if (error) return <section className="empty-state" role="alert"><p className="eyebrow">No pudimos cargar {wave.name}</p><h1>Volvamos a intentarlo.</h1><p>{error}</p><button className="action-button" onClick={() => void enterWave(id, true)}>Reintentar carga</button><Link href="/">Elegir otra wave</Link></section>
+  if (error) return <section className="empty-state" role="alert"><p className="eyebrow">No pudimos cargar {wave.name}</p><h1>Volvamos a intentarlo.</h1><p>{error}</p><button className="action-button" onClick={() => void enterWave(id, true)}>Reintentar carga</button><Link className="quiet-button" href="/reproductor#youtube-link">Abrir un enlace de YouTube</Link><Link href="/">Elegir otra wave</Link></section>
   if (loadingWaveId === id || state.activeWave?.id !== id || !state.currentTrack) return <div className="empty-state"><LoadingWave message={`Cargando ${wave.name}…`} /></div>
   return <WavePlayer />
 }

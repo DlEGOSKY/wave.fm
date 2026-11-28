@@ -10,8 +10,7 @@ import { useHistorial } from '@/hooks/useHistorial'
 import { getWaveById } from '@/lib/waves'
 import { usePlayer } from '@/context/PlayerContext'
 import { Track } from '@/types/wave'
-import { formatTime, applyWaveColors } from '@/lib/utils'
-import { WAVES } from '@/lib/waves'
+import { formatTime } from '@/lib/utils'
 
 function IconTrash() {
   return (
@@ -95,14 +94,8 @@ export default function BibliotecaPage() {
   const [confirmLimpiar, setConfirmLimpiar] = useState(false)
 
   const handlePlay = (track: Track) => {
-    if (!state.activeWave) {
-      const wave = WAVES[0]
-      applyWaveColors(wave.color)
-      playTrack(track, wave)
-      router.push(`/wave/${wave.id}`)
-    } else {
-      playTrack(track)
-    }
+    playTrack(track)
+    router.push('/reproductor')
   }
 
   const totalDuracion = favoritos.reduce((sum, t) => sum + (t.duration ?? 0), 0)

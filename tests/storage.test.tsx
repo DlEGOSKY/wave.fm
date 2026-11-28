@@ -53,3 +53,13 @@ it('records only confirmed playback and excludes paused time with multiple read-
   expect(JSON.parse(localStorage.getItem('wavefm:mood-history')!)[0].duration).toBeCloseTo(7)
   expect(JSON.parse(localStorage.getItem('wavefm:mood-history')!)[0].tracksPlayed).toBe(1)
 })
+
+it('records a manually selected video without inventing a wave or mood session', () => {
+  render(<PlayerProvider><Recorder /><Reader /></PlayerProvider>)
+  act(() => player.playTrack(track))
+  act(() => player.dispatch({ type: 'SET_PLAYING', payload: true }))
+  act(() => vi.advanceTimersByTime(3000))
+  expect(history.historial[0].track).toEqual(track)
+  expect(history.historial[0].waveId).toBeNull()
+  expect(localStorage.getItem('wavefm:mood-history')).toBeNull()
+})

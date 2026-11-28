@@ -42,6 +42,16 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers() })
 describe('YouTube lifecycle and real commands', () => {
+  it('loads a direct selection without assigning an unrelated wave', async () => {
+    render(<Harness />)
+    act(() => context.playTrack(a))
+    await sdkReady()
+    expect(fake.loadVideoById).toHaveBeenCalledWith({ videoId: a.id, startSeconds: 0 })
+    expect(context.state.activeWave).toBeNull()
+    event(1)
+    expect(context.state.isPlaying).toBe(true)
+  })
+
   it('loads the latest selection after both SDK and onReady, including Strict Mode', async () => {
     render(<StrictMode><Harness /></StrictMode>)
     act(() => context.playWave(WAVES[0], [a, b]))

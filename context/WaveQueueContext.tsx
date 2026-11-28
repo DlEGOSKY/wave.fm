@@ -72,7 +72,7 @@ export function WaveQueueProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const track = state.currentTrack
     const key = `${state.activeWave?.id}:${track?.id}`
-    if (track && state.queue.length - state.currentIndex <= 3 && lastAutoExtension.current !== key) {
+    if (state.activeWave?.id && track && state.queue.length - state.currentIndex <= 3 && lastAutoExtension.current !== key) {
       lastAutoExtension.current = key
       void extendQueue()
     }

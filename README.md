@@ -22,7 +22,7 @@ Copia `.env.example` a `.env.local` y configura `YOUTUBE_API_KEY` únicamente en
 npm run dev
 ```
 
-Abre http://localhost:3000. La aplicación puede abrir sin clave; la carga de música mostrará un error de configuración con reintento. No incorpora un catálogo falso como alternativa.
+Abre http://localhost:3000. Sin clave puedes abrir enlaces públicos de YouTube y favoritos guardados. Las waves y las búsquedas mostrarán un error de configuración con reintento. No incorpora un catálogo falso como alternativa.
 
 ```sh
 npm test
@@ -34,11 +34,24 @@ npm start
 
 Se usa webpack explícitamente para que la compilación sea reproducible en este entorno Windows. Las fuentes del sistema evitan depender de Google Fonts durante el build. Next.js 16.4.6, React 19.3.1 y Framer Motion 14.14.0 están instalados en el lockfile.
 
+## Reproducir un enlace sin la clave de búsqueda
+
+Desde Inicio, Explorar o `/reproductor`, pega un enlace HTTPS de un video público de YouTube y pulsa **Comprobar enlace**. Wave.fm consulta los metadatos reales de YouTube, muestra título/canal y espera a que pulses **Reproducir video**. El video usa el mismo iframe visible, con sus controles y recuperación de autoplay.
+
+Este flujo usa el [endpoint oEmbed registrado por YouTube](https://oembed.com/providers.json) y no necesita `YOUTUBE_API_KEY`. No busca videos ni reemplaza la configuración del catálogo: waves, búsqueda y recomendaciones siguen usando YouTube Data API. Los videos privados, eliminados, con restricciones o sin permiso de inserción pueden no reproducirse. El flujo respeta las restricciones del proveedor.
+
+Se aceptan enlaces de video `watch`, `youtu.be`, `shorts`, `live` y `embed` de los hosts admitidos. El servidor valida el host y el ID y consulta solo una dirección fija de YouTube, sin seguir redirecciones ni insertar el HTML devuelto. Se descartan los parámetros de seguimiento. No se consultan las URLs arbitrarias que introduzca el usuario.
+
+La duración se obtiene del reproductor cuando está listo. Los enlaces se pueden guardar como favoritos y aparecen en el historial tras confirmar reproducción. Una selección personal no inventa una wave ni un estado de ánimo; las estadísticas de tiempo continúan correspondiendo a waves.
+
+`/api/status` indica únicamente si existe la configuración del catálogo; no certifica validez de clave, cuota o disponibilidad. La interfaz avisa cuando falta la configuración y permite abrir un enlace de forma explícita.
+
 ## Arquitectura
 
 - `PlayerProvider` mantiene la cola, la selección y la intención de reproducción. `isPlaying` se confirma por eventos de YouTube.
 - `WaveQueueProvider` es el único responsable de cargar y ampliar colas. Cancela solicitudes obsoletas y evita que una respuesta sustituya una selección posterior.
 - `useYouTubePlayer` conserva una sola instancia, espera SDK y `onReady`, ejecuta órdenes reales y presenta errores recuperables. El video se muestra con controles nativos y un viewport mínimo de 200 × 200 px.
+- `/api/video?url=...` resuelve metadatos de un enlace mediante oEmbed, con validación, caché y timeout. `/reproductor` conserva la selección actual sin cargar otra wave.
 - Las rutas `/api/wave`, `/api/search`, `/api/related` y `/api/charts` consultan YouTube en el servidor. `/api/lyrics` consulta proveedores de letras; `/api/lirics` conserva un alias de compatibilidad.
 - `useListeningRecorder` es el único escritor de historial y sesiones. Solo cuenta tiempo durante reproducción confirmada, con un límite por muestra para excluir suspensiones prolongadas.
 - `lib/local-store.ts` valida los datos y notifica cambios a las vistas y otras pestañas. Si falla la escritura usa memoria de sesión. No borra los datos existentes.

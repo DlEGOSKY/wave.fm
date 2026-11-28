@@ -43,7 +43,7 @@ export default function MiniPlayer() {
   const { currentTrack: track, isPlaying, currentTime, duration, activeWave } = state
   if (!track) return null
   return <div className="mini-player">
-    <Link className="mini-info" href={activeWave ? `/wave/${activeWave.id}` : '/'} aria-label={`Abrir reproductor: ${track.title}`}>
+    <Link className="mini-info" href="/reproductor" aria-label={`Abrir reproductor: ${track.title}`}>
       {track.thumbnail && <div className="relative w-9 h-9 flex-shrink-0 rounded-md overflow-hidden"><Image src={track.thumbnail} alt="" fill sizes="36px" className="object-cover" /></div>}
       <div className="min-w-0"><p className="text-xs text-wave-text truncate">{track.title}</p><p className="text-[10px] text-wave-muted truncate">{track.channel}</p></div>
     </Link>
