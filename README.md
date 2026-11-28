@@ -2,6 +2,12 @@
 
 Descubre videos musicales por mood y energía, busca canciones y organiza tu cola de YouTube. Favoritos, historial y estadísticas se guardan en el dispositivo; no hay cuentas ni sincronización remota.
 
+## Abrir la vista local en Windows
+
+Haz doble clic en `ABRIR-WAVE-FM.cmd` y abre http://127.0.0.1:3005. El lanzador comprueba si Wave.fm está activa y, si hace falta, inicia el servidor. Mantén su ventana abierta mientras uses la aplicación. El enlace local deja de responder cuando se detiene ese proceso o se reinicia el equipo. No es una URL publicada.
+
+Para cargar música configura `YOUTUBE_API_KEY` en `.env.local` y reinicia el servidor. El lanzador no añade datos de ejemplo ni sustituye una credencial ausente.
+
 ## Ejecutar
 
 Requiere Node.js 24 y npm. `.nvmrc` indica la versión principal; el proyecto también incluye un runtime de desarrollo en sus dependencias para reproducir las verificaciones.
