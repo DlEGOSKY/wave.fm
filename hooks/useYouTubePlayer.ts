@@ -1,195 +1,167 @@
-// === hooks/useYouTubePlayer.ts ===
-// ACTUALIZADO — registra seekTo en el contexto en lugar de devolverlo,
-// y agrega polling de duración los primeros 5 segundos para videos
-// que reportan duración incorrecta al inicio.
-
 'use client'
-
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePlayer } from '@/context/PlayerContext'
+import { loadYouTubeSDK } from '@/lib/youtube-sdk'
 
-declare global {
-  interface Window {
-    onYouTubeIframeAPIReady: () => void
-    YT: typeof YT
-  }
+const VIDEO_ERRORS: Record<number, string> = {
+  2: 'El identificador del video no es válido.',
+  5: 'YouTube no pudo reproducir este video en el navegador.',
+  100: 'Este video fue eliminado o es privado.',
+  101: 'El propietario no permite reproducir este video aquí.',
+  150: 'El propietario no permite reproducir este video aquí.',
+  153: 'YouTube no pudo identificar este sitio. Revisa el origen y la política Referer del despliegue.',
 }
-
 export function useYouTubePlayer() {
-  const playerRef = useRef<YT.Player | null>(null)
-  const isReadyRef = useRef(false)
-  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null)
-  const durationPollRef = useRef<NodeJS.Timeout | null>(null)
-  const { state, dispatch, registerSeek } = usePlayer()
+  const { state, dispatch, registerCommands } = usePlayer()
+  const latest = useRef(state)
+  latest.current = state
+  const player = useRef<YT.Player | null>(null)
+  const awaitingStart = useRef(false)
+  const [ready, setReady] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const clearLoadTimer = () => {
+    if (loadTimer.current) clearTimeout(loadTimer.current)
+    loadTimer.current = null
+  }
 
-  const stopProgressTracking = useCallback(() => {
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current)
-      progressIntervalRef.current = null
+  const hasTrack = !!state.currentTrack
+  useEffect(() => {
+    if (!hasTrack) return
+    let disposed = false
+    let instance: YT.Player | null = null
+    let readyTimer: ReturnType<typeof setTimeout> | undefined
+    setReady(false)
+    const fail = (message: string) => {
+      if (!disposed) dispatch({ type: 'PLAYER_ERROR', payload: message })
     }
-  }, [])
-
-  const stopDurationPoll = useCallback(() => {
-    if (durationPollRef.current) {
-      clearInterval(durationPollRef.current)
-      durationPollRef.current = null
-    }
-  }, [])
-
-  // Polling de duración — corre los primeros 5s para capturar
-  // cuando YouTube actualiza la duración real del video
-  const startDurationPoll = useCallback(() => {
-    stopDurationPoll()
-    let attempts = 0
-    durationPollRef.current = setInterval(() => {
-      attempts++
-      const dur = typeof playerRef.current?.getDuration === 'function'
-        ? playerRef.current.getDuration()
-        : 0
-      if (dur > 0) {
-        dispatch({ type: 'SET_DURATION', payload: dur })
-      }
-      if (attempts >= 5) stopDurationPoll()
-    }, 1000)
-  }, [dispatch, stopDurationPoll])
-
-  const startProgressTracking = useCallback(() => {
-    if (progressIntervalRef.current) return
-    progressIntervalRef.current = setInterval(() => {
-      const time = typeof playerRef.current?.getCurrentTime === 'function'
-        ? playerRef.current.getCurrentTime()
-        : 0
-      dispatch({ type: 'SET_CURRENT_TIME', payload: time })
-    }, 1000)
-  }, [dispatch])
-
-  const handleStateChange = useCallback(
-    (ytState: number) => {
-      switch (ytState) {
-        case window.YT?.PlayerState?.PLAYING: {
-          dispatch({ type: 'SET_PLAYING', payload: true })
-          dispatch({ type: 'SET_LOADING', payload: false })
-          // Duración inicial — el polling la corrige si está mal
-          const dur = typeof playerRef.current?.getDuration === 'function'
-            ? playerRef.current.getDuration()
-            : 0
-          if (dur > 0) dispatch({ type: 'SET_DURATION', payload: dur })
-          startProgressTracking()
-          startDurationPoll()
-          break
-        }
-        case window.YT?.PlayerState?.PAUSED:
-          dispatch({ type: 'SET_PLAYING', payload: false })
-          stopProgressTracking()
-          stopDurationPoll()
-          break
-
-        case window.YT?.PlayerState?.BUFFERING:
-          dispatch({ type: 'SET_LOADING', payload: true })
-          break
-
-        case window.YT?.PlayerState?.ENDED:
-          dispatch({ type: 'SET_PLAYING', payload: false })
-          stopProgressTracking()
-          stopDurationPoll()
-          // Pequeño delay para que el estado se asiente antes de avanzar
-          setTimeout(() => dispatch({ type: 'NEXT_TRACK' }), 300)
-          break
-
-        case window.YT?.PlayerState?.UNSTARTED:
-          dispatch({ type: 'SET_LOADING', payload: true })
-          break
-      }
-    },
-    [dispatch, startProgressTracking, stopProgressTracking, startDurationPoll, stopDurationPoll]
-  )
-
-  const initPlayer = useCallback(() => {
-    if (playerRef.current || !window.YT?.Player) return
-
-    playerRef.current = new window.YT.Player('yt-player', {
-      height: '1',
-      width: '1',
-      playerVars: {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        iv_load_policy: 3,
-        modestbranding: 1,
-        rel: 0,
-        showinfo: 0,
+    registerCommands({
+      play: () => player.current?.playVideo?.(),
+      pause: () => player.current?.pauseVideo?.(),
+      seek: seconds => {
+        player.current?.seekTo?.(seconds, true)
+        dispatch({ type: 'SET_CURRENT_TIME', payload: seconds })
       },
-      events: {
-        onReady: () => {
-          isReadyRef.current = true
-          playerRef.current?.setVolume(state.volume)
-          // Registra seekTo en el contexto — disponible para ProgressBar
-          registerSeek((seconds: number) => {
-            if (typeof playerRef.current?.seekTo === 'function') {
-              playerRef.current.seekTo(seconds, true)
-            }
-          })
-        },
-        onStateChange: (event: YT.OnStateChangeEvent) => {
-          handleStateChange(event.data)
-        },
-        onError: (event: YT.OnErrorEvent) => {
-          console.error('YouTube player error:', event.data)
-          dispatch({ type: 'SET_LOADING', payload: false })
-          dispatch({ type: 'SET_PLAYING', payload: false })
-          stopProgressTracking()
-          stopDurationPoll()
-          setTimeout(() => dispatch({ type: 'NEXT_TRACK' }), 1500)
-        },
-      },
+      retry: () => { if (!player.current?.getPlayerState) setAttempt(n => n + 1) },
     })
-  }, [state.volume, dispatch, handleStateChange, stopProgressTracking, stopDurationPoll, registerSeek])
-
-  useEffect(() => {
-    if (window.YT?.Player) {
-      initPlayer()
-    } else {
-      const prevCallback = window.onYouTubeIframeAPIReady
-      window.onYouTubeIframeAPIReady = () => {
-        prevCallback?.()
-        initPlayer()
-      }
-    }
+    loadYouTubeSDK().then(YT => {
+      if (disposed) return
+      const host = document.getElementById('yt-player')
+      if (!host) return fail('No se encontró el espacio del reproductor.')
+      const target = document.createElement('div')
+      host.replaceChildren(target)
+      readyTimer = setTimeout(() => {
+        if (disposed) return
+        instance?.destroy()
+        player.current = null
+        fail('YouTube no respondió a tiempo. Comprueba tu conexión y reintenta.')
+      }, 15000)
+      instance = new YT.Player(target, {
+        height: '100%', width: '100%',
+        playerVars: { autoplay: 0, controls: 1, playsinline: 1, rel: 0, origin: window.location.origin },
+        events: {
+          onReady: event => {
+            if (disposed) return
+            clearTimeout(readyTimer)
+            player.current = event.target
+            setReady(true)
+          },
+          onStateChange: event => {
+            if (disposed) return
+            const status = event.data
+            // loadVideoById may pause/end the previous playback before the new start.
+            if (awaitingStart.current && (status === YT.PlayerState.PAUSED || status === YT.PlayerState.ENDED)) return
+            // Ignore events from the previous selection until the requested ID is loaded.
+            const url = event.target.getVideoUrl?.()
+            const id = url ? new URL(url, window.location.origin).searchParams.get('v') : null
+            if (id && id !== latest.current.currentTrack?.id) return
+            dispatch({ type: 'SET_PLAYING', payload: status === YT.PlayerState.PLAYING })
+            dispatch({ type: 'SET_LOADING', payload: status === YT.PlayerState.BUFFERING || (awaitingStart.current && status !== YT.PlayerState.PLAYING) })
+            if (status === YT.PlayerState.BUFFERING) {
+              clearLoadTimer()
+              loadTimer.current = setTimeout(() => {
+                awaitingStart.current = false
+                dispatch({ type: 'PLAYER_ERROR', payload: 'La conexión de reproducción se interrumpió. Reintenta o elige otro video.' })
+              }, 15000)
+            }
+            if (status === YT.PlayerState.PLAYING) {
+              awaitingStart.current = false
+              clearLoadTimer()
+              dispatch({ type: 'PLAYER_ERROR', payload: null })
+              dispatch({ type: 'AUTOPLAY_BLOCKED', payload: false })
+              dispatch({ type: 'REQUEST_PLAY', payload: true })
+            }
+            if (status === YT.PlayerState.PAUSED) {
+              clearLoadTimer()
+              dispatch({ type: 'REQUEST_PLAY', payload: false })
+            }
+            if (status === YT.PlayerState.ENDED) {
+              clearLoadTimer()
+              dispatch({ type: 'TRACK_ENDED' })
+            }
+          },
+          onAutoplayBlocked: () => {
+            if (disposed) return
+            awaitingStart.current = false
+            clearLoadTimer()
+            dispatch({ type: 'AUTOPLAY_BLOCKED', payload: true })
+          },
+          onError: event => {
+            awaitingStart.current = false
+            clearLoadTimer()
+            fail(VIDEO_ERRORS[event.data] ?? 'YouTube no pudo reproducir este video. Reintenta o elige otro.')
+          },
+        },
+      })
+    }).catch(error => fail(error instanceof Error ? error.message : 'No se pudo cargar YouTube.'))
     return () => {
-      stopProgressTracking()
-      stopDurationPoll()
+      disposed = true
+      clearTimeout(readyTimer)
+      clearLoadTimer()
+      registerCommands(null)
+      player.current = null
+      instance?.destroy()
     }
-  }, [initPlayer, stopProgressTracking, stopDurationPoll])
+  }, [attempt, hasTrack, dispatch, registerCommands])
 
   useEffect(() => {
-    if (!isReadyRef.current || !playerRef.current || !state.currentTrack) return
+    if (!ready || !player.current || !state.currentTrack) return
+    const current = player.current
+    awaitingStart.current = latest.current.playbackRequested
     dispatch({ type: 'SET_LOADING', payload: true })
-    dispatch({ type: 'SET_CURRENT_TIME', payload: 0 })
-    dispatch({ type: 'SET_DURATION', payload: 0 })
-    playerRef.current.loadVideoById({ videoId: state.currentTrack.id, startSeconds: 0 })
-  }, [state.currentTrack?.id, dispatch])
+    if (latest.current.playbackRequested) current.loadVideoById({ videoId: state.currentTrack.id, startSeconds: latest.current.resumeAt })
+    else current.cueVideoById({ videoId: state.currentTrack.id, startSeconds: latest.current.resumeAt })
+    clearLoadTimer()
+    loadTimer.current = setTimeout(() => {
+      awaitingStart.current = false
+      dispatch({ type: 'PLAYER_ERROR', payload: 'La reproducción no comenzó a tiempo. Pulsa reintentar o usa los controles de YouTube.' })
+    }, 15000)
+    return clearLoadTimer
+  }, [ready, state.currentTrack, state.playbackRevision, dispatch])
 
   useEffect(() => {
-    if (!isReadyRef.current || !playerRef.current) return
-    if (state.isPlaying) {
-      playerRef.current.playVideo()
-    } else {
-      playerRef.current.pauseVideo()
-    }
-  }, [state.isPlaying])
-
+    if (!ready || !player.current || !state.currentTrack) return
+    if (state.playbackRequested) player.current.playVideo()
+    else { awaitingStart.current = false; clearLoadTimer(); player.current.pauseVideo() }
+  }, [ready, state.playbackRequested, state.currentTrack])
   useEffect(() => {
-    if (!isReadyRef.current || !playerRef.current) return
-    playerRef.current.setVolume(state.volume)
-  }, [state.volume])
-
+    if (!ready || !player.current) return
+    player.current.setVolume(state.volume)
+    if (state.isMuted) player.current.mute()
+    else player.current.unMute()
+  }, [ready, state.volume, state.isMuted])
   useEffect(() => {
-    if (!isReadyRef.current || !playerRef.current) return
-    if (state.isMuted) {
-      playerRef.current.mute()
-    } else {
-      playerRef.current.unMute()
-    }
-  }, [state.isMuted])
+    if (!ready) return
+    const interval = setInterval(() => {
+      const current = player.current
+      if (!current || ![1, 2, 5].includes(current.getPlayerState())) return
+      const url = current.getVideoUrl?.()
+      const id = url ? new URL(url, window.location.origin).searchParams.get('v') : null
+      if (id && id !== latest.current.currentTrack?.id) return
+      dispatch({ type: 'SET_CURRENT_TIME', payload: current.getCurrentTime() })
+      const duration = current.getDuration()
+      if (duration > 0) dispatch({ type: 'SET_DURATION', payload: duration })
+    }, 500)
+    return () => clearInterval(interval)
+  }, [ready, dispatch])
 }

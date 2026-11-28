@@ -1,187 +1,68 @@
-// === lib/youtube.ts ===
-// Funciones que llaman directamente a YouTube Data API v3.
-// Este archivo SOLO se importa desde las API Routes (servidor).
-// NUNCA se importa desde componentes cliente — la API key quedaría expuesta.
-//
-// Cada búsqueda cuesta unidades de cuota de YouTube:
-//   search.list  → 100 unidades por request
-//   videos.list  → 1 unidad por request
-// Con 10,000 unidades diarias tenemos ~95 búsquedas por día.
-
+// Server only: this module is imported exclusively by API routes.
 import { Track } from '@/types/wave'
-import {
-  YouTubeSearchResponse,
-  YouTubeVideoResponse,
-} from '@/types/youtube'
+import { YouTubeSearchResponse, YouTubeVideoResponse } from '@/types/youtube'
 import { parseDuration, shuffle } from './utils'
+import { ApiError } from './errors'
+const BASE = 'https://www.googleapis.com/youtube/v3'
 
-const YT_API_BASE = 'https://www.googleapis.com/youtube/v3'
-
-// Obtiene la API key desde las variables de entorno del servidor.
-// NUNCA usar NEXT_PUBLIC_ — eso la expone al cliente.
-function getApiKey(): string {
+export async function youtubeRequest<T>(resource: string, params: Record<string, string>): Promise<T> {
   const key = process.env.YOUTUBE_API_KEY
-  if (!key) {
-    throw new Error('YOUTUBE_API_KEY no está definida en las variables de entorno')
-  }
-  return key
-}
-
-// Busca videos en YouTube por una query string.
-// Devuelve hasta maxResults videos normalizados como Track[].
-// La búsqueda se filtra a videos (no playlists ni canales) y
-// excluye lives para evitar streams que no tienen duración definida.
-export async function searchVideos(
-  query: string,
-  maxResults: number = 10
-): Promise<Track[]> {
-  const apiKey = getApiKey()
-
-  const searchParams = new URLSearchParams({
-    part: 'snippet',
-    q: query,
-    type: 'video',
-    videoCategoryId: '10',   // categoría Music en YouTube
-    videoEmbeddable: 'true', // solo videos que se pueden embeber con IFrame
-    maxResults: String(maxResults),
-    key: apiKey,
-  })
-
-  const searchRes = await fetch(`${YT_API_BASE}/search?${searchParams}`, {
-    // next.revalidate no aplica aquí — la caché se maneja en cache.ts
-    cache: 'no-store',
-  })
-
-  if (!searchRes.ok) {
-    throw new Error(`YouTube search falló: ${searchRes.status} ${searchRes.statusText}`)
-  }
-
-  const searchData: YouTubeSearchResponse = await searchRes.json()
-  const videoIds = searchData.items
-    .map((item) => item.id.videoId)
-    .filter(Boolean)
-    .join(',')
-
-  if (!videoIds) return []
-
-  // Segunda llamada: videos.list para obtener duración (contentDetails)
-  // Cuesta solo 1 unidad — mucho más eficiente que N llamadas individuales
-  const videoParams = new URLSearchParams({
-    part: 'snippet,contentDetails',
-    id: videoIds,
-    key: apiKey,
-  })
-
-  const videoRes = await fetch(`${YT_API_BASE}/videos?${videoParams}`, {
-    cache: 'no-store',
-  })
-
-  if (!videoRes.ok) {
-    throw new Error(`YouTube videos.list falló: ${videoRes.status} ${videoRes.statusText}`)
-  }
-
-  const videoData: YouTubeVideoResponse = await videoRes.json()
-
-  // Normaliza la respuesta de YouTube a nuestro tipo Track
-  return videoData.items
-    .map((item) => ({
-      id: item.id,
-      title: item.snippet.title,
-      channel: item.snippet.channelTitle,
-      thumbnail:
-        item.snippet.thumbnails.maxres?.url ??
-        item.snippet.thumbnails.high?.url ??
-        item.snippet.thumbnails.medium?.url ??
-        item.snippet.thumbnails.default.url,
-      duration: parseDuration(item.contentDetails.duration),
-    }))
-    // Filtramos livestreams (dur=0) y videos muy largos (>2h)
-    .filter((t) => t.duration > 0 && t.duration < 7200)
-}
-
-// Construye la playlist completa de una wave combinando múltiples queries.
-// Cada query de la wave aporta hasta 7 videos → ~21 videos totales mezclados.
-// La mezcla Fisher-Yates evita que siempre empiece con los mismos videos.
-export async function buildWavePlaylist(queries: string[]): Promise<Track[]> {
-  // Ejecutamos todas las búsquedas en paralelo para minimizar latencia
-  const results = await Promise.allSettled(
-    queries.map((q) => searchVideos(q, 7))
-  )
-
-  const tracks: Track[] = []
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      tracks.push(...result.value)
+  if (!key) throw new ApiError('NOT_CONFIGURED', 'El servidor necesita configurar YOUTUBE_API_KEY para cargar música.', 503)
+  const query = new URLSearchParams({ ...params, key })
+  try {
+    const response = await fetch(`${BASE}/${resource}?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}))
+      const reason = data.error?.errors?.[0]?.reason
+      if (['quotaExceeded', 'dailyLimitExceeded', 'rateLimitExceeded'].includes(reason)) {
+        throw new ApiError('QUOTA_EXCEEDED', 'La cuota de YouTube está agotada. Vuelve a intentarlo más tarde.', 429)
+      }
+      if ([400, 401, 403].includes(response.status)) {
+        throw new ApiError('PROVIDER_CONFIGURATION', 'YouTube rechazó la configuración del servidor. Revisa la clave, las restricciones y la API habilitada.', 503)
+      }
+      throw new ApiError('PROVIDER_ERROR', 'YouTube no está disponible. Inténtalo de nuevo.', 502)
     }
-    // Si una query falla, simplemente no aportamos esos tracks — la wave sigue funcionando
+    return await response.json() as T
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    if (error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)) {
+      throw new ApiError('PROVIDER_TIMEOUT', 'YouTube tardó demasiado en responder. Inténtalo de nuevo.', 504)
+    }
+    // Never expose the fetch error, its cause or the URL containing the secret.
+    throw new ApiError('PROVIDER_NETWORK', 'No se pudo conectar con YouTube. Inténtalo de nuevo.', 502)
   }
-
-  // Eliminamos duplicados por video ID (pueden aparecer en varias queries)
-  const unique = Array.from(
-    new Map(tracks.map((t) => [t.id, t])).values()
-  )
-
-  // Mezclamos aleatoriamente para variedad en cada sesión
-  return shuffle(unique)
 }
-
-// Obtiene videos relacionados al video actual para extender la cola infinita.
-// Se llama cuando la cola llega a la mitad — el usuario nunca nota el límite.
-export async function getRelatedVideos(videoId: string): Promise<Track[]> {
-  const apiKey = getApiKey()
-
-  const searchParams = new URLSearchParams({
-    part: 'snippet',
-    relatedToVideoId: videoId,
-    type: 'video',
-    videoEmbeddable: 'true',
-    maxResults: '10',
-    key: apiKey,
+function normalize(data: YouTubeVideoResponse): Track[] {
+  return data.items.map(item => ({
+    id: item.id, title: item.snippet.title, channel: item.snippet.channelTitle,
+    thumbnail: item.snippet.thumbnails.maxres?.url ?? item.snippet.thumbnails.high?.url ??
+      item.snippet.thumbnails.medium?.url ?? item.snippet.thumbnails.default.url,
+    duration: parseDuration(item.contentDetails.duration),
+  })).filter(t => t.duration > 0 && t.duration < 7200)
+}
+export async function searchVideos(query: string, maxResults = 10): Promise<Track[]> {
+  const data = await youtubeRequest<YouTubeSearchResponse>('search', {
+    part: 'snippet', q: query, type: 'video', videoCategoryId: '10',
+    videoEmbeddable: 'true', maxResults: String(maxResults), safeSearch: 'strict',
   })
-
-  const searchRes = await fetch(`${YT_API_BASE}/search?${searchParams}`, {
-    cache: 'no-store',
-  })
-
-  if (!searchRes.ok) {
-    // Los relacionados son opcionales — si fallan, la cola simplemente no crece
-    console.error(`Related videos falló: ${searchRes.status}`)
-    return []
+  const ids = data.items.map(item => item.id.videoId).filter(Boolean).join(',')
+  if (!ids) return []
+  return normalize(await youtubeRequest<YouTubeVideoResponse>('videos', { part: 'snippet,contentDetails', id: ids }))
+}
+export async function buildWavePlaylist(queries: string[]) {
+  const results = await Promise.allSettled(queries.map(q => searchVideos(q, 7)))
+  const successes = results.filter(r => r.status === 'fulfilled')
+  if (!successes.length) {
+    const failure = results.find(r => r.status === 'rejected')
+    throw failure?.status === 'rejected' ? failure.reason : new ApiError('NO_RESULTS', 'No se encontraron canciones.', 404)
   }
-
-  const searchData: YouTubeSearchResponse = await searchRes.json()
-  const videoIds = searchData.items
-    .map((item) => item.id.videoId)
-    .filter(Boolean)
-    .join(',')
-
-  if (!videoIds) return []
-
-  const videoParams = new URLSearchParams({
-    part: 'snippet,contentDetails',
-    id: videoIds,
-    key: apiKey,
-  })
-
-  const videoRes = await fetch(`${YT_API_BASE}/videos?${videoParams}`, {
-    cache: 'no-store',
-  })
-
-  if (!videoRes.ok) return []
-
-  const videoData: YouTubeVideoResponse = await videoRes.json()
-
-  return videoData.items
-    .map((item) => ({
-      id: item.id,
-      title: item.snippet.title,
-      channel: item.snippet.channelTitle,
-      thumbnail:
-        item.snippet.thumbnails.maxres?.url ??
-        item.snippet.thumbnails.high?.url ??
-        item.snippet.thumbnails.medium?.url ??
-        item.snippet.thumbnails.default.url,
-      duration: parseDuration(item.contentDetails.duration),
-    }))
-    .filter((t) => t.duration > 0 && t.duration < 7200)
+  const tracks = successes.flatMap(r => r.status === 'fulfilled' ? r.value : [])
+  return { tracks: shuffle(Array.from(new Map(tracks.map(t => [t.id, t])).values())), partial: successes.length < results.length }
+}
+export async function getRelatedVideos(videoId: string): Promise<Track[]> {
+  const data = await youtubeRequest<YouTubeVideoResponse>('videos', { part: 'snippet,contentDetails', id: videoId })
+  const video = data.items[0]
+  if (!video) throw new ApiError('VIDEO_NOT_FOUND', 'El video ya no está disponible para buscar más música.', 404)
+  const tracks = await searchVideos(`${video.snippet.title} ${video.snippet.channelTitle}`.slice(0, 200), 10)
+  return tracks.filter(t => t.id !== videoId)
 }

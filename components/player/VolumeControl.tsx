@@ -3,6 +3,7 @@
 
 'use client'
 
+import type { CSSProperties } from 'react'
 import { usePlayer } from '@/context/PlayerContext'
 
 function IconVolumeFull() {
@@ -60,8 +61,9 @@ export default function VolumeControl() {
           onChange={handleVolumeChange}
           className="w-full cursor-pointer appearance-none h-px rounded-full outline-none"
           style={{
-            background: `linear-gradient(to right, var(--wave-primary) ${isMuted ? 0 : volume}%, #1A1A28 ${isMuted ? 0 : volume}%)`,
-          }}
+            '--range-progress': `${isMuted ? 0 : volume}%`,
+            '--range-color': 'var(--wave-secondary)',
+          } as CSSProperties}
           aria-label="Volumen"
         />
       </div>

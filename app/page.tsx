@@ -1,23 +1,29 @@
 // === app/page.tsx ===
 'use client'
 
+import CatalogNotice from '@/components/ui/CatalogNotice'
+import YouTubeLinkForm from '@/components/player/YouTubeLinkForm'
+import { PERSONAL_SELECTION_VIEW } from '@/lib/waves'
 import { motion } from 'framer-motion'
 import { usePlayer } from '@/context/PlayerContext'
 import WaveGrid from '@/components/waves/WaveGrid'
 import WaveAnimation from '@/components/ui/WaveAnimation'
 import { useRouter } from 'next/navigation'
+import FeaturedWaves from '@/components/waves/FeaturedWaves'
+import SavedWaveLibrary from '@/components/waves/SavedWaveLibrary'
 
 // Banner de wave activa
 function ActiveWaveBanner() {
   const { state } = usePlayer()
   const router = useRouter()
-  const { activeWave, currentTrack, isPlaying } = state
+  const { currentTrack, isPlaying } = state
+  const activeWave = state.activeWave ?? PERSONAL_SELECTION_VIEW
 
-  if (!activeWave || !currentTrack) return null
+  if (!currentTrack) return null
 
   return (
     <motion.button
-      onClick={() => router.push(`/wave/${activeWave.id}`)}
+      onClick={() => router.push('/reproductor')}
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       className="w-full text-left relative rounded-xl overflow-hidden mb-8 p-5 group"
@@ -64,26 +70,28 @@ export default function HomePage() {
   const { state } = usePlayer()
 
   return (
-    <div className="px-6 py-7 max-w-5xl">
+    <div className="home-page px-6 py-7 max-w-5xl">
       <ActiveWaveBanner />
 
-      {!state.activeWave && (
+      {!state.currentTrack && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8"
+          className="home-hero mb-8"
         >
-          <h1 className="font-display font-bold text-3xl tracking-tight text-wave-text mb-1.5">
-            Find your wave.
-          </h1>
+          <p className="eyebrow">MUSIC FOR YOUR MOMENT</p>
+          <h1 className="home-title">Encuentra tu<br /><span>frecuencia.</span></h1>
           <p className="text-sm text-wave-muted">
-            No eliges canciones. Entras a una wave.
+            Entra en una selección, hazla tuya y vuelve a ella cuando quieras.
           </p>
         </motion.div>
       )}
 
-      <WaveGrid />
+      <FeaturedWaves />
+      <SavedWaveLibrary compact />
+      <details className="discovery-details"><summary>Explora más sonidos</summary><CatalogNotice /><WaveGrid /></details>
+      <YouTubeLinkForm />
     </div>
   )
 }

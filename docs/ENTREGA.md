@@ -1,0 +1,136 @@
+# Entrega de reparación de Wave.fm
+
+Fecha: 27 de noviembre de 2026, Europe/Berlin. Base: `eed3b72e5107c9a8acf730834ea8f7c0532b6389`. Rama: `codex/wave-fm-reliability`.
+
+El código se ha reparado en la copia local. No se ha hecho push, PR, merge ni despliegue. El fetch del repositorio mantuvo `origin/main` en la base revisada. Los tres documentos de revisión originales se conservaron.
+
+## Diagnóstico contrastado
+
+| Prioridad | Fallo confirmado | Reparación |
+| --- | --- | --- |
+| P1 | Una selección anterior a `onReady` podía perderse | SDK compartido, disponibilidad observable y carga de la selección pendiente al estar listo |
+| P1 | El desbloqueo de autoplay no llamaba al proveedor | Evento real `onAutoplayBlocked` y botón que llama a `playVideo` dentro del gesto |
+| P1 | Anterior y repeat solo reiniciaban el estado local | Revisión explícita de reproducción, recarga efectiva desde cero y fin natural separado de siguiente manual |
+| P1 | Una pausa del video anterior podía cancelar la recarga | Se ignoran pausa/fin de la reproducción anterior mientras comienza la nueva selección; regresión incluida |
+| P1 | Los errores de wave no tenían salida visible | Error con causa segura, reintento, cancelación y timeout; buffering no retira los controles |
+| P1 | Recomendaciones usaban `relatedToVideoId` | Búsqueda por metadatos con parámetros vigentes, deduplicación y aviso de agotamiento |
+| P1 | Video oculto a 1 × 1 px y saltos automáticos tras error | Video visible de al menos 200 × 200 px, controles nativos y recuperación manual; errores 2/5/100/101/150/153 |
+| P1 | Cola, índice y selección podían desalinearse | Acciones atómicas, deduplicación, cancelación y un único responsable global de carga/extensión |
+| P1 | Letras apuntaban a una ruta inexistente | `/api/lyrics` canónica y alias `/api/lirics`; separación de ausencia de letra y proveedor inaccesible |
+| P1 | Se perdían motivos del proveedor y faltaban límites | Errores tipados, timeout, validación, caché acotada y solicitudes concurrentes compartidas |
+| P1 | Framework fuera de la línea soportada | Next 16.4.6, React/React DOM 19.3.1, Framer Motion 14.14.0 y herramientas de lint/build actualizadas |
+| P2 | Favoritos aislados y estadísticas contadas en varias vistas | Almacenamiento validado con notificaciones y un solo escritor de sesiones confirmadas |
+| P2 | Sidebar fija en móvil, zoom bloqueado y foco insuficiente | Navegación inferior, zoom habilitado, controles táctiles, sliders nativos, diálogos con foco y Escape |
+| P2 | Identidad ficticia, rankings sugeridos y queries antiguas | Perfil local explícito, selección por género sin ranking oficial y eliminación de consultas de 2024 |
+
+El diseño conserva las paletas por mood y añade ilustraciones SVG originales, una portada de wave en CSS, jerarquía y estados de recuperación coherentes. Se retiraron los dos efectos de volumen en conflicto y el overlay ficticio de autoplay.
+
+Referencias contrastadas: [soporte de Next.js](https://nextjs.org/support-policy), [migración a Next 16](https://nextjs.org/docs/app/guides/upgrading/version-16), [IFrame API de YouTube](https://developers.google.com/youtube/iframe_api_reference) e [historial de YouTube Data API](https://developers.google.com/youtube/data/revision_history).
+
+## Verificaciones
+
+- Suite de regresión: **34 pruebas aprobadas en 6 archivos**. Cubre SDK, `onReady`, Strict Mode, selección temprana, autoplay bloqueado, pausa durante recarga, seek en pausa, reinicio, repetición, fin de cola, buffering, limpieza, A → B → A, selección directa durante carga, único propietario de cola, errores de API, validación, caché, letras y persistencia.
+- Instalación limpia con `npm ci`, TypeScript, ESLint y build de producción: **aprobados**. Los scripts utilizan Node 24.22.3. El Node global 22.11 emitió avisos de versión al iniciar la instalación; para un entorno nuevo usa Node 24 desde el principio.
+- `npm audit`: **0 vulnerabilidades reportadas**. Evidencia JSON en `npm-audit-after.json`; esto no equivale a una garantía general de seguridad.
+- HTTP local: `/`, `/explorar`, `/biblioteca`, `/charts`, `/perfil` y `/wave/night-drive` respondieron **200**. Falta de clave en `/api/wave` devolvió **503 / NOT_CONFIGURED**. Parámetros inválidos de búsqueda, relacionados y letras devolvieron **400**. Ambas rutas de letras existen.
+- Despliegue previo: la página pública y `/api/search?q=lofi&max=1` respondieron **200** durante la comprobación. Esto corresponde al código publicado previo y no demuestra que esta rama esté desplegada.
+- Navegador: Chromium del navegador integrado de Codex en Windows. Se examinó escritorio y distribución móvil a **320 y 390 px CSS**, comprobando que el ancho de desplazamiento coincide con el viewport. El iframe midió 284 × 200 px en la vista estrecha. No se probaron dispositivos físicos.
+- En el catálogo de QA, el iframe real emitió bloqueo de autoplay. El botón de activación inició reproducción; se observó `PLAYING`, avance del elemento `video` y `paused: false`. Se verificó además el reinicio real desde unos 13 s a 0,14 s, continuando la reproducción. La búsqueda de posición en pausa quedó confirmada a **60 s** tanto en la barra como en el elemento `video`, manteniéndose pausado. Al navegar a biblioteca se conservó un único iframe (`widget2`) y la selección. Se comprobó foco en el cierre de cola, Escape y ausencia de botones anidados. No se certificó sonido audible en el dispositivo del usuario.
+- Una primera compilación pasó. Compilaciones posteriores encontraron `EPERM` al recrear archivos generados de `.next` en Windows/OneDrive; se detuvo la vista local y se regeneró exclusivamente `.next`. El build limpio posterior pasó. No se ocultaron errores de tipos ni se configuró `ignoreBuildErrors`.
+
+Se fijó ESLint 9.39.5 porque los plugins de React, imports y accesibilidad utilizados por la configuración oficial de Next todavía declaran compatibilidad hasta ESLint 9. La prueba con ESLint 10 ejecutaba lint pero emitía conflictos de peer dependencies; se retiró esa combinación. npm marca la línea 9 como deprecada: queda como deuda de herramienta de desarrollo, sin avisos en la auditoría actual. Actualizar a 10 requiere que esos plugins declaren soporte compatible.
+
+## Capturas
+
+Las capturas de inicio y configuración ausente usan la aplicación local real del puerto 3005. Las del reproductor llevan `[QA]` y usan el catálogo de pruebas del puerto 3006; no prueban el backend musical con una clave válida.
+
+- [Inicio escritorio](screenshots/home-desktop.jpg)
+- [Inicio móvil](screenshots/home-mobile-390.jpg)
+- [Inicio estrecho](screenshots/home-mobile-320.jpg)
+- [Configuración ausente](screenshots/missing-key-mobile.jpg)
+- [Reproductor de QA escritorio](screenshots/player-qa-desktop.jpg)
+- [Reproductor de QA móvil](screenshots/player-qa-mobile-320.jpg)
+- [Biblioteca y minirreproductor de QA](screenshots/library-qa-mobile-320.jpg)
+- [Configuración ausente en escritorio](screenshots/missing-key-desktop.jpg)
+
+La procedencia y alternativas estáticas están en [RECURSOS.md](RECURSOS.md).
+
+## Pendiente antes de considerar producción verificada
+
+1. Configurar `YOUTUBE_API_KEY` en `.env.local` y en el alojamiento, sin exponerla en el cliente. No se encontró una clave configurada en la ejecución local y no se extrajo ninguna del despliegue.
+2. Ejecutar la ruta real de éxito del backend reparado con una clave válida; comprobar también claves inválidas/restringidas y cuota real agotada. Las regresiones de esos errores usan respuestas simuladas.
+3. Probar Safari/iOS y Android físicos, audio audible, restricciones regionales e interacción con segundo plano. La disponibilidad de un video puede variar por dispositivo, sesión y región.
+4. Para varias instancias, añadir caché/límites compartidos y protección de cuota en el alojamiento. El Map y el límite locales no cubren por sí solos un despliegue distribuido.
+5. Validar disponibilidad prolongada. Las comprobaciones HTTP puntuales no identificaron una caída permanente ni permiten asegurar por qué la página no abrió en otras ocasiones.
+6. Revisar la rama y autorizar la publicación. La web pública conserva el código anterior.
+
+Los datos históricos anteriores se conservan: los totales ya guardados pudieron incluir pausas y no pueden corregirse retroactivamente sin inventar información. El nuevo muestreo excluye pausas/buffering y limita suspensiones largas; puede infracontar reproducción en segundo plano cuando el navegador limita temporizadores. No constituye una medición de audio audible.
+
+Las instrucciones reproducibles de instalación, QA y despliegue están en [README.md](../README.md).
+
+
+## Continuación del 28 de noviembre de 2026
+
+Se añadió un flujo explícito para abrir enlaces públicos de YouTube sin la clave de búsqueda. No utiliza el proxy ni un catálogo de QA: `/api/video` consulta el endpoint oEmbed de YouTube y devuelve únicamente ID, título y canal reales, miniatura del proveedor y duración inicialmente desconocida. La respuesta de prueba real del video `M7lc1UVf-VE` fue HTTP 200, con el título “YouTube Developers Live: Embedded Web Player Customization”, de Google for Developers.
+
+- Formulario en Inicio, Explorar y la nueva página `/reproductor`, con comprobación, vista previa y elección explícita de reproducir.
+- Validación estricta de enlaces, solicitudes cancelables, errores recuperables y protección contra consultar direcciones arbitrarias. Nunca se inserta HTML procedente de oEmbed.
+- La nueva vista mantiene el video seleccionado al volver desde inicio o biblioteca. Reproducir un favorito sin una wave activa abre una selección personal.
+- Los enlaces solo se registran en historial tras reproducción confirmada. No generan estadísticas de una wave o mood ficticios ni intentan extender automáticamente la cola mediante una API sin configurar.
+- Aviso de configuración en Inicio/Explorar y una salida por enlace en la pantalla de error de una wave. `/api/status` expone solo un booleano de configuración, sin secretos ni promesa de salud del proveedor.
+- Las pruebas añadidas cubren enlaces válidos, URLs engañosas, SSRF, respuestas del proveedor, timeout, metadatos incompletos, cancelación del formulario, confirmación explícita de reproducción e historial personal.
+
+La clave del catálogo sigue sin estar configurada localmente. El nuevo flujo no resuelve esa configuración ni sustituye búsquedas por un catálogo simulado. Se conserva la necesidad de validar el backend de waves con una clave real y los dispositivos físicos.
+
+
+Validación de esta continuación:
+
+- **63 pruebas aprobadas en 9 archivos**, type-check y lint sin errores ni avisos, y build de producción aprobado.
+- Aplicación real: `/api/status` respondió 200 con `catalogConfigured: false`; `/api/video` devolvió 200 con los metadatos reales del video público y `fromCache: false`. Un dominio ajeno fue rechazado con 400 antes de consultar al proveedor. `/reproductor` respondió 200.
+- En navegador se introdujo el enlace, se verificó la vista previa y se inició el iframe real: el elemento `video` mostró `paused: false`, `readyState: 4` y progreso de 8,6 s. No se utilizó el proxy del puerto 3006 ni respuestas simuladas para esta prueba. Se pausó después de comprobar el avance; no se certificó audio audible ni móviles físicos.
+- Favoritos e historial se actualizaron; al navegar a biblioteca se conservó el único iframe `widget2`. La prueba se hizo con una instancia normal de la app en el puerto 3007 para no modificar el almacenamiento de la vista principal. Esa instancia temporal se detuvo al terminar.
+- Formulario verificado a 320 y 390 px CSS, con ancho de desplazamiento igual al viewport; controles de 44 px y consola sin errores/avisos en la vista principal.
+- La vista principal queda en el puerto 3005. Los cambios siguen en una rama local, sin publicación.
+
+Capturas de la implementación real de enlaces:
+
+- [Vista previa con metadatos reales](screenshots/link-preview-real.jpg)
+- [Reproductor con enlace real](screenshots/link-player-real-desktop.jpg)
+- [Inicio con aviso y formulario](screenshots/home-links-desktop.jpg)
+- [Formulario a 320 px CSS](screenshots/link-form-mobile-320.jpg)
+- [Formulario a 390 px CSS](screenshots/link-form-mobile-390.jpg)
+- [Formulario escritorio](screenshots/link-form-desktop.jpg)
+
+## Beta de sesiones: seis waves, biblioteca y recuperación
+
+Continuación del 28 de noviembre de 2026. La rama conserva las reparaciones anteriores y añade una primera experiencia de sesiones configurables.
+
+### Cambios entregados
+
+- Nueva portada con Night Drive, Focus Deep, Chill Wave, Jazz Cafe, Good Vibes y Gym Mode, filtrables por momento y con fichas adaptadas a móvil.
+- Tres videos públicos seleccionados por wave, algunos de larga duración. El servidor obtiene título y canal reales mediante oEmbed; no usa metadatos inventados ni necesita la clave de búsqueda. La disponibilidad final sigue dependiendo del reproductor y de YouTube.
+- Control de voces y punto de partida. El filtro selecciona videos instrumentales; no separa audio ni elimina voces de una grabación. La rotación cambia el primer video conservando el conjunto elegible.
+- Guardado de nombres y ajustes, reapertura desde biblioteca y enlaces compartibles que conservan los parámetros. Los enlaces generados desde localhost siguen siendo locales.
+- Recuperación de video y segundo guardado tras recargar. El checkpoint requiere reproducción confirmada; una selección que nunca empezó no sustituye el último punto válido. Si el video guardado ya no está disponible en la selección, comienza desde el primer video sin aplicar un tiempo ajeno.
+- Las seis colas editoriales son finitas y no solicitan ampliaciones automáticas mediante la API de búsqueda. Las otras waves conservan su fuente original y sus errores de configuración explícitos.
+- Integración opcional de Supabase: acceso por enlace de correo con PKCE, sincronización manual de nombres/ajustes y migración con RLS. La combinación de cambios es atómica y conserva marcas de borrado. Favoritos, historial y checkpoints permanecen locales.
+- Playwright, axe, pruebas de la migración en Postgres local con PGlite y workflow de GitHub Actions. El workflow verifica cambios; no despliega.
+
+### Verificación
+
+- **88 pruebas aprobadas en 13 archivos**, incluido el envío de `startSeconds` al SDK, cancelación de ajustes obsoletos, persistencia, metadatos reales frente a fallos, contratos de nube y aislamiento entre dos usuarios y el rol anónimo en Postgres local.
+- Lint completo aprobado; lint de los archivos ajustados durante la revisión aprobado. La compilación final de producción completó TypeScript y generó las páginas correctamente. El primer intento aislado encontró un bloqueo EPERM de Windows en `.next`; la compilación fuera del aislamiento se completó.
+- **16 casos de navegador cubiertos** entre Chromium, WebKit y móvil emulado a 320/390 px: seis fichas, filtros, guardado/recarga/borrado, parámetros compartidos, recuperación y escaneo axe en los componentes nuevos. Se corrigió la selección ambigua del aviso de error de Next y se verificaron de nuevo los cuatro casos de recuperación. El criterio de viewport comprueba la cabecera del reproductor: en 320 px, un aviso de conexión puede desplazar los detalles de la canción por debajo del primer pliegue.
+- El catálogo de esas pruebas está marcado como QA y el SDK se bloquea deliberadamente. Esas pruebas no se presentan como evidencia de reproducción o de disponibilidad musical real.
+- Las **seis rutas reales `/api/wave` respondieron 200**, con tres videos por wave, `source: editorial` y `partial: false`, sin `YOUTUBE_API_KEY`. Los resultados y títulos/canales obtenidos están en [editorial-smoke.json](editorial-smoke.json). No se utilizó el proxy de QA.
+- En Chrome real, Night Drive abrió **HOME – Resonance**, de Electronic Gems. El iframe mostró el video, el proveedor confirmó reproducción y la app avanzó hasta 0:18 antes de pausar. Después de recargar, **Retomar en 0:18** volvió a iniciar el mismo video y el contador real avanzó a 0:21; se dejó en pausa posteriormente. Chrome indicó actividad de audio; no se certificó percepción audible en los altavoces del usuario.
+- La inspección real permitió adelantar el botón de entrada junto al título y llevar la vista al reproductor tras iniciar. En móvil se redujo la decoración para priorizar información y controles.
+- La instalación de las dependencias terminó con **0 vulnerabilidades reportadas por npm audit**.
+
+### Pendiente de configuración externa
+
+No hay variables de Supabase ni una conexión de Supabase/Vercel confirmadas en este entorno. No se ha creado ni aplicado una migración en un proyecto remoto, enviado un correo de acceso, sincronizado una cuenta real ni publicado esta versión. La prueba SQL local modela `auth.uid()` y no sustituye la validación de Auth, correo, URLs de retorno y permisos del proyecto real.
+
+La búsqueda general y las otras doce waves siguen necesitando `YOUTUBE_API_KEY`. Para múltiples instancias quedan pendientes caché y límites compartidos. La app continúa usando video de YouTube; esta entrega no habilita audio independiente, descargas, reproducción de fondo ni un catálogo musical licenciado propio. Siguen pendientes las pruebas en móviles físicos.
+
+La compilación local se ofrece en `http://127.0.0.1:3005`; su disponibilidad depende del proceso. El lanzador `ABRIR-WAVE-FM.cmd` permite volver a iniciarlo. El procedimiento de configuración y los comandos de verificación están en [README.md](../README.md).

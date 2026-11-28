@@ -11,7 +11,7 @@ export function usePlayerState() {
   const { state } = usePlayer()
 
   return useMemo(() => {
-    const { currentTrack, queue, activeWave, currentTime, duration, isPlaying } = state
+    const { queue, currentTime, duration } = state
 
     // Índice del track actual — viene del estado directamente
     const currentIndex = state.currentIndex

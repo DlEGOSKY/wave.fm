@@ -1,26 +1,19 @@
-// === components/layout/AppShell.tsx ===
-// ACTUALIZADO — agrega AudioEngine (hooks de audio) y el div #yt-player oculto.
-// El div #yt-player es donde YouTube IFrame Player renderiza el video.
-// Está posicionado fuera de pantalla — presente en el DOM pero invisible.
-
-'use client'
-
-import { useEffect, useRef } from 'react'
+ 'use client'
+import { useEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { usePlayer } from '@/context/PlayerContext'
 import { useYouTubePlayer } from '@/hooks/useYouTubePlayer'
-import { useAutoTransition } from '@/hooks/useAutoTransition'
-import { useMoodTracking } from '@/hooks/useMoodTracking'
+import { useListeningRecorder } from '@/hooks/useListeningRecorder'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
-import { useHistorial } from '@/hooks/useHistorial'
 import { useMediaSession } from '@/hooks/useMediaSession'
-import { useCrossfade } from '@/hooks/useCrossfade'
 import { ToastProvider } from '@/components/ui/ToastSystem'
+import { useWaveQueue } from '@/hooks/useWaveQueue'
+import { applyWaveColors } from '@/lib/utils'
 import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
-import AutoplayOverlay from '@/components/ui/AutoplayOverlay'
-
+import { useCheckpointRecorder } from '@/hooks/useWaveCheckpoints'
 function IconGrid() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -70,146 +63,56 @@ const NAV_ITEMS = [
   { href: '/',           label: 'Inicio',     icon: IconGrid },
   { href: '/explorar',   label: 'Explorar',   icon: IconCompass },
   { href: '/biblioteca', label: 'Biblioteca', icon: IconLibrary },
-  { href: '/charts',     label: 'Charts',     icon: IconChart },
-  { href: '/perfil',     label: 'Perfil',     icon: IconUser },
+  { href: '/charts',     label: 'Géneros',     icon: IconChart },
+  { href: '/perfil',     label: 'Mi escucha',     icon: IconUser },
 ] as const
 
-// AudioEngine monta los hooks de audio en el AppShell.
-// Separado en su propio componente para que los hooks tengan
-// acceso garantizado al PlayerContext que viene del layout raíz.
-// No renderiza nada — solo efectos.
 function AudioEngine() {
   useYouTubePlayer()
-  useAutoTransition()
-  useMoodTracking()
+  useCheckpointRecorder()
+  useListeningRecorder()
   useKeyboardShortcuts()
-  useHistorial()
-  useMediaSession()     // controles en pantalla bloqueada y notificaciones
-  useCrossfade()        // fade in/out suave entre canciones
+  useMediaSession()
   return null
 }
-
+function VideoDock() {
+  const { state, resume, retry, nextTrack } = usePlayer()
+  const { queueWarning, extendQueue } = useWaveQueue()
+  if (!state.currentTrack) return null
+  return <aside className="video-dock" aria-label="Video y estado de reproducción">
+    <div className="flex items-center justify-between mb-3"><span className="eyebrow">Video · YouTube</span><span className="status-dot" data-playing={state.isPlaying} /></div>
+    <div id="yt-player" className="youtube-host" />
+    <div className="playback-status" role="status" aria-live="polite">
+      {state.playbackError ? <><p>{state.playbackError}</p><div className="flex gap-2 mt-3"><button className="action-button" onClick={retry}>Reintentar video</button><button className="quiet-button" onClick={nextTrack}>Siguiente</button></div></> : state.autoplayBlocked ? <><p>El navegador necesita tu permiso para comenzar.</p><button className="action-button mt-3" onClick={resume}>Reproducir ahora</button></> : <p>{state.isPlaying ? 'Reproduciendo desde YouTube' : state.isLoading ? 'Conectando con YouTube…' : 'En pausa · Pulsa reproducir para continuar'}</p>}
+    </div>
+    {queueWarning && <div className="queue-warning"><p>{queueWarning}</p><button className="quiet-button" onClick={extendQueue}>Buscar más canciones</button></div>}
+    <p className="video-note">La disponibilidad y los anuncios dependen de YouTube.</p>
+  </aside>
+}
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { state } = usePlayer()
-  const ytScriptLoaded = useRef(false)
-
-  // Carga el script de YouTube IFrame API una sola vez al montar el AppShell
-  useEffect(() => {
-    if (ytScriptLoaded.current) return
-    ytScriptLoaded.current = true
-
-    const script = document.createElement('script')
-    script.src = 'https://www.youtube.com/iframe_api'
-    script.async = true
-    document.head.appendChild(script)
-  }, [])
-
-  const isPlayerPage = pathname.startsWith('/wave/')
-  const showMiniPlayer = state.currentTrack !== null && !isPlayerPage
-
-  return (
-    <ToastProvider>
-    <div className="flex h-screen overflow-hidden bg-wave-bg">
-      {/* Motor de audio — nunca se desmonta */}
+  useEffect(() => { if (state.activeWave) applyWaveColors(state.activeWave.color) }, [state.activeWave])
+  return <MotionConfig reducedMotion="user"><ToastProvider>
+    <div className="app-shell">
       <AudioEngine />
-
-      {/* Overlay de autoplay móvil — un solo tap desbloquea el audio */}
-      <AutoplayOverlay onUnlock={() => {}} />
-
-      {/*
-        Div oculto donde YouTube IFrame Player renderiza el video.
-        Posicionado fuera de pantalla con fixed — el elemento existe
-        en el DOM pero no ocupa espacio ni es visible.
-        YouTube requiere que este div exista antes de crear YT.Player.
-      */}
-      <div
-        id="yt-player"
-        style={{
-          position: 'fixed',
-          top: '-9999px',
-          left: '-9999px',
-          width: '1px',
-          height: '1px',
-          pointerEvents: 'none',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Sidebar fija — nunca se desmonta */}
-      <aside className="flex flex-col w-44 flex-shrink-0 bg-[#060608] border-r border-wave-border">
-        <div className="px-5 py-6">
-          <Link href="/" className="block">
-            <span className="font-display text-base font-semibold tracking-tight text-wave-text">
-              wave<span className="wave-text-primary">.</span>fm
-            </span>
-          </Link>
-        </div>
-
-        <nav className="flex-1 px-3 space-y-0.5">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const isActive = href === '/' ? pathname === '/' : pathname.startsWith(href)
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`
-                  flex items-center gap-2.5 px-3 py-2 rounded-md text-xs transition-all duration-150
-                  ${isActive
-                    ? 'text-wave-text bg-wave-elevated'
-                    : 'text-wave-muted hover:text-wave-text hover:bg-wave-surface'
-                  }
-                `}
-              >
-                <span
-                  className={`w-0.5 h-3.5 rounded-full transition-all duration-150 ${
-                    isActive ? 'opacity-100' : 'opacity-0'
-                  }`}
-                  style={isActive ? { backgroundColor: 'var(--wave-primary)' } : {}}
-                />
-                <Icon />
-                {label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className="px-4 py-4 border-t border-wave-border">
-          <div className="flex items-center gap-2">
-            <div
-              className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white flex-shrink-0"
-              style={{ backgroundColor: 'var(--wave-primary)' }}
-            >
-              JR
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-wave-text truncate">Juan R.</p>
-              <p className="text-[10px] text-wave-muted">Plan Libre</p>
-            </div>
-          </div>
-        </div>
+      <a href="#main-content" className="skip-link">Ir al contenido</a>
+      <aside className="sidebar">
+        <Link href="/" className="brand" aria-label="Wave.fm, inicio">wave<span>.</span>fm<span className="brand-frequency">MUSIC FOR YOUR MOMENT</span></Link>
+        <nav aria-label="Navegación principal">{NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+          return <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={active ? 'nav-link active' : 'nav-link'}><Icon /><span>{label}</span></Link>
+        })}</nav>
+        <div className="sidebar-note"><span className="status-dot" /><p>Tu música, tu momento.</p><small>Favoritos y estadísticas guardados en este dispositivo.</small></div>
       </aside>
-
-      {/* Área principal: topbar + contenido + mini-player */}
-      <div className="flex flex-col flex-1 overflow-hidden">
-        <header className="flex items-center gap-4 h-14 px-6 border-b border-wave-border flex-shrink-0 bg-[#07070C]">
-          <TopbarSearch />
-          <div
-            className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold text-white flex-shrink-0 cursor-pointer"
-            style={{ backgroundColor: 'var(--wave-primary)' }}
-            onClick={() => {}}
-          >
-            JR
-          </div>
-        </header>
-
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
-
-        {showMiniPlayer && <MiniPlayer />}
+      <div className="app-body">
+        <header className="topbar"><TopbarSearch /><Link href="/perfil" className="local-profile" aria-label="Ver mi escucha local">Local <span>↗</span></Link></header>
+        <div className="workspace">
+          <main id="main-content" className="page-content" tabIndex={-1}>{children}</main>
+          <VideoDock />
+        </div>
+        {state.currentTrack && !pathname.startsWith('/wave/') && pathname !== '/reproductor' && <MiniPlayer />}
       </div>
     </div>
-    </ToastProvider>
-  )
+  </ToastProvider></MotionConfig>
 }

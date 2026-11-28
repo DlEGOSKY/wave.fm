@@ -24,7 +24,7 @@ module.exports = {
           elevated: '#12121A',
           border:   '#1A1A28',
           text:     '#E0E0F0',
-          muted:    '#40405A',
+          muted:    '#A09BB5',
         },
       },
       fontFamily: {

@@ -7,6 +7,7 @@
 
 import { useRef, useEffect } from 'react'
 import Image from 'next/image'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePlayer } from '@/context/PlayerContext'
 import { formatTime } from '@/lib/utils'
@@ -19,22 +20,18 @@ interface ColaReproduccionProps {
 }
 
 export default function ColaReproduccion({ open, onClose }: ColaReproduccionProps) {
-  const { state, dispatch } = usePlayer()
+  const panelRef = useDialogFocus(open, onClose)
+  const { state, playTrack } = usePlayer()
   const { queue, currentTrack, activeWave } = state
   const activoRef = useRef<HTMLButtonElement>(null)
 
   // Scroll automático al track activo cuando se abre el panel
   useEffect(() => {
-    if (open && activoRef.current) {
-      setTimeout(() => {
-        activoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 300)
-    }
+    if (open) activoRef.current?.scrollIntoView({ block: 'nearest' })
   }, [open])
 
   const handleSelectTrack = (track: Track) => {
-    dispatch({ type: 'SET_TRACK', payload: track })
-    dispatch({ type: 'SET_PLAYING', payload: true })
+    playTrack(track)
   }
 
   const currentIndex = state.currentIndex
@@ -56,6 +53,10 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
 
           {/* Panel */}
           <motion.div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cola de reproducción"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -83,6 +84,7 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
               </div>
               <button
                 onClick={onClose}
+                aria-label="Cerrar cola"
                 className="text-wave-muted hover:text-wave-text transition-colors"
               >
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
@@ -104,10 +106,8 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
                   const isPast = i < currentIndex
 
                   return (
-                    <button
+                    <div
                       key={`${track.id}-${i}`}
-                      ref={isActive ? activoRef : null}
-                      onClick={() => handleSelectTrack(track)}
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors group"
                       style={{
                         backgroundColor: isActive
@@ -115,6 +115,7 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
                           : 'transparent',
                       }}
                     >
+                      <button ref={isActive ? activoRef : null} onClick={() => handleSelectTrack(track)} className="flex flex-1 min-w-0 items-center gap-3 text-left" aria-label={`Reproducir ${track.title}`}>
                       {/* Número / indicador */}
                       <div className="w-5 text-center flex-shrink-0">
                         {isActive ? (
@@ -163,6 +164,7 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
                         </p>
                       </div>
 
+                      </button>
                       {/* Duración + favorito */}
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {track.duration > 0 && (
@@ -178,7 +180,7 @@ export default function ColaReproduccion({ open, onClose }: ColaReproduccionProp
                           />
                         </div>
                       </div>
-                    </button>
+                    </div>
                   )
                 })
               )}

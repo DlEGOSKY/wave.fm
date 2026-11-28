@@ -5,7 +5,6 @@
 'use client'
 
 import { usePlayer } from '@/context/PlayerContext'
-import { WAVES } from '@/lib/waves'
 
 // Mapa de mood a descripción corta — sin emojis
 const MOOD_LABELS: Record<string, string> = {

@@ -1,53 +1,33 @@
-// === app/wave/[id]/page.tsx ===
 'use client'
-
-import { useEffect, useRef } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { Suspense, useEffect } from 'react'
+import Link from 'next/link'
+import { useParams, useSearchParams } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
 import { getWaveById } from '@/lib/waves'
+import { getEditorialWave, parseSessionOptions } from '@/lib/wave-sessions'
 import { applyWaveColors } from '@/lib/utils'
 import { useWaveQueue } from '@/hooks/useWaveQueue'
 import WavePlayer from '@/components/player/WavePlayer'
 import LoadingWave from '@/components/ui/LoadingWave'
-
-export default function WavePage() {
+import WaveStudio from '@/components/waves/WaveStudio'
+function WavePageContent() {
   const params = useParams()
-  const router = useRouter()
+  const search = useSearchParams()
+  const id = typeof params.id === 'string' ? params.id : ''
+  const wave = getWaveById(id)
+  const profile = getEditorialWave(id)
   const { state } = usePlayer()
-  const { enterWave } = useWaveQueue()
-  const initiated = useRef(false)
-
-  const waveId = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : null
-
+  const { enterWave, cancelWave, loadingWaveId, error } = useWaveQueue()
   useEffect(() => {
-    if (!waveId || initiated.current) return
-
-    const wave = getWaveById(waveId)
-    if (!wave) {
-      router.replace('/')
-      return
-    }
-
-    // Aplicamos los colores inmediatamente — antes de cargar tracks
+    if (!wave) return
     applyWaveColors(wave.color)
-
-    // Iniciamos la wave solo una vez
-    initiated.current = true
-    enterWave(waveId)
-  }, [waveId])
-
-  // Mostramos loading mientras carga la playlist
-  if (state.isLoading || (!state.activeWave && !state.currentTrack)) {
-    const wave = waveId ? getWaveById(waveId) : null
-    return (
-      <div
-        className="h-full flex items-center justify-center"
-        style={{ backgroundColor: wave?.color.bg ?? '#060608' }}
-      >
-        <LoadingWave message={`Cargando ${wave?.name ?? 'wave'}...`} />
-      </div>
-    )
-  }
-
+    if (!profile) void enterWave(wave.id)
+    return cancelWave
+  }, [wave, profile, enterWave, cancelWave])
+  if (!wave) return <section className="empty-state"><h1>Wave no encontrada</h1><Link href="/">Elegir una wave</Link></section>
+  if (profile) return <div className="wave-detail">{state.activeWave?.id === id && state.currentTrack && <WavePlayer />}<WaveStudio key={`${id}:${search.toString()}`} wave={wave} profile={profile} initialOptions={parseSessionOptions(search)} /></div>
+  if (error) return <section className="empty-state" role="alert"><p className="eyebrow">No pudimos cargar {wave.name}</p><h1>Volvamos a intentarlo.</h1><p>{error}</p><button className="action-button" onClick={() => void enterWave(id, true)}>Reintentar carga</button><Link className="quiet-button" href="/reproductor#youtube-link">Abrir un enlace de YouTube</Link><Link href="/">Elegir otra wave</Link></section>
+  if (loadingWaveId === id || state.activeWave?.id !== id || !state.currentTrack) return <div className="empty-state"><LoadingWave message={`Cargando ${wave.name}…`} /></div>
   return <WavePlayer />
 }
+export default function WavePage() { return <Suspense fallback={<LoadingWave message="Preparando tu wave…" />}><WavePageContent /></Suspense> }

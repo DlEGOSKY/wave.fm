@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react'
 import { Track } from '@/types/wave'
+import { apiGet } from '@/lib/api'
 
 interface LyricsState {
   lyrics: string | null
@@ -89,31 +90,23 @@ export function useLyrics(track: Track | null): LyricsState {
     }
 
     let cancelled = false
+    const controller = new AbortController()
     setState({ lyrics: null, loading: true, error: null })
 
     const fetchLyrics = async () => {
       try {
         const params = new URLSearchParams({ artist: parsed.artist, title: parsed.title })
-        const res = await fetch(`/api/lyrics?${params}`)
-        if (cancelled) return
-
-        if (!res.ok) {
-          setState({ lyrics: null, loading: false,
-            error: `Letras no encontradas para "${parsed.artist} - ${parsed.title}".` })
-          return
-        }
-
-        const data = await res.json()
+        const data = await apiGet<{ lyrics: string }>(`/api/lyrics?${params}`, controller.signal)
         if (cancelled) return
         setState({ lyrics: data.lyrics, loading: false, error: null })
-      } catch {
-        if (!cancelled) setState({ lyrics: null, loading: false, error: 'Error al cargar las letras.' })
+      } catch (error) {
+        if (!cancelled) setState({ lyrics: null, loading: false, error: error instanceof Error ? error.message : 'Error al cargar las letras.' })
       }
     }
 
     fetchLyrics()
-    return () => { cancelled = true }
-  }, [track?.id])
+    return () => { cancelled = true; controller.abort() }
+  }, [track])
 
   return state
 }

@@ -1,0 +1,145 @@
+{
+  "checkedAt": "2026-11-28T21:25:18.630Z",
+  "origin": "http://127.0.0.1:3005",
+  "provider": "YouTube oEmbed; real responses, no fixtures",
+  "waves": [
+    {
+      "id": "night-drive",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "8GW6sLrK40k",
+          "title": "HOME - Resonance",
+          "channel": "Electronic Gems"
+        },
+        {
+          "id": "_Ci0Kgdpgsw",
+          "title": "Timecop1983 - On the Run",
+          "channel": "Timecop1983"
+        },
+        {
+          "id": "DUzQadS3aJ0",
+          "title": "Chillhop Space Jazz 🎺 [cosmic lofi mix / deep space cruise]",
+          "channel": "Chillhop Music"
+        }
+      ]
+    },
+    {
+      "id": "focus-deep",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "hebk7pJ4xhE",
+          "title": "Aso - Seasons",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "Djz-AXDO27Q",
+          "title": "Idealism - Both Of Us",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "GvvB6bZM0vY",
+          "title": "Sleepy Fish - Watercolor [lofi chillhop beats]",
+          "channel": "Chillhop Music"
+        }
+      ]
+    },
+    {
+      "id": "chill-wave",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "GvvB6bZM0vY",
+          "title": "Sleepy Fish - Watercolor [lofi chillhop beats]",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "Djz-AXDO27Q",
+          "title": "Idealism - Both Of Us",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "OfJtRuEhHmE",
+          "title": "Chillhop Sleep Cycle 😴 [8-hour sleep beats / sleep music]",
+          "channel": "Chillhop Music"
+        }
+      ]
+    },
+    {
+      "id": "jazz-cafe",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "QyGbnE-RHKA",
+          "title": "Chillhop Plant Café 🪴 [lofi beats / chillhop classics]",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "Liv0MXUPiqo",
+          "title": "Chillhop at the Diner 🥃 [lofi jazz beats / chill instrumentals]",
+          "channel": "Chillhop Music"
+        },
+        {
+          "id": "DUzQadS3aJ0",
+          "title": "Chillhop Space Jazz 🎺 [cosmic lofi mix / deep space cruise]",
+          "channel": "Chillhop Music"
+        }
+      ]
+    },
+    {
+      "id": "good-vibes",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "K4DyBUG242c",
+          "title": "Cartoon, Jéja - On & On (feat. Daniel Levi) | Electronic Pop | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        },
+        {
+          "id": "3nQNiWdeH2Q",
+          "title": "Janji - Heroes Tonight (feat. Johnning) | Progressive House | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        },
+        {
+          "id": "TW9d8vYrVFQ",
+          "title": "Elektronomia - Sky High | Progressive House | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        }
+      ]
+    },
+    {
+      "id": "gym-mode",
+      "status": 200,
+      "source": "editorial",
+      "partial": false,
+      "tracks": [
+        {
+          "id": "TW9d8vYrVFQ",
+          "title": "Elektronomia - Sky High | Progressive House | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        },
+        {
+          "id": "J2X5mJ3HDYE",
+          "title": "DEAF KEV - Invincible | Glitch Hop | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        },
+        {
+          "id": "jK2aIUmmdP4",
+          "title": "Different Heaven & EH!DE - My Heart | Drumstep | NCS - Copyright Free Music",
+          "channel": "NoCopyrightSounds"
+        }
+      ]
+    }
+  ]
+}

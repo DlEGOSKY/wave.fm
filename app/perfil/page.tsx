@@ -11,6 +11,7 @@ import Image from 'next/image'
 
 // Formatea segundos a "Xh Ym" legible
 function fmtDur(s: number): string {
+  s = Math.floor(s)
   if (s < 60) return `${s}s`
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
@@ -116,11 +117,11 @@ export default function PerfilPage() {
           className="w-14 h-14 rounded-full flex items-center justify-center text-lg font-bold text-white flex-shrink-0"
           style={{ backgroundColor: 'var(--wave-primary)' }}
         >
-          JR
+          ♪
         </div>
         <div>
           <h1 className="font-display font-bold text-xl text-wave-text tracking-tight">
-            Juan Rodríguez
+            Mi escucha
           </h1>
           <p className="text-xs text-wave-muted">
             {favoritos.length} favoritos · {stats.sesionesTotales} sesiones
@@ -131,13 +132,13 @@ export default function PerfilPage() {
       {sinDatos ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3">
           <svg width="40" height="40" viewBox="0 0 40 40" fill="none"
-            stroke="#40405A" strokeWidth="1.2" strokeLinecap="round">
+            stroke="#A09BB5" strokeWidth="1.2" strokeLinecap="round">
             <circle cx="20" cy="20" r="16"/>
             <path d="M13 20h14M20 13v14"/>
           </svg>
           <p className="text-sm text-wave-muted">Aún no hay estadísticas.</p>
           <p className="text-xs text-wave-muted opacity-60 text-center">
-            Entra a una wave para empezar a acumular datos.
+            Tus datos se guardan en este dispositivo. Las estadísticas de tiempo corresponden a las waves. Los videos por enlace quedan en el historial.
           </p>
         </div>
       ) : (
@@ -145,11 +146,11 @@ export default function PerfilPage() {
           {/* Métricas principales */}
           <div>
             <p className="text-[10px] font-medium tracking-widest uppercase text-wave-muted mb-3">
-              Tu sonido en números
+              Tus waves en números
             </p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricCard
-                label="Tiempo total"
+                label="Tiempo en waves"
                 value={fmtDur(stats.totalSegundos)}
               />
               <MetricCard
