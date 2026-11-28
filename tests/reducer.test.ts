@@ -5,6 +5,30 @@ const a = { id: 'aaaaaaaaaaa', title: 'A', channel: 'Artist', duration: 100, thu
 const b = { ...a, id: 'bbbbbbbbbbb' }
 const started = () => reduce(empty, { type: 'PLAY_WAVE', payload: { wave: WAVES[0], queue: [a, b, a] } })
 describe('queue invariants', () => {
+  it('moves a queued track while preserving playback and updating the next track', () => {
+    const c = { ...a, id: 'ccccccccccc', title: 'C' }
+    const playing = { ...reduce(empty, { type: 'PLAY_WAVE', payload: { wave: WAVES[0], queue: [a, b, c] } }), isPlaying: true, currentTime: 42, duration: 100 }
+    const moved = reduce(playing, { type: 'MOVE_QUEUED_TRACK', payload: { id: c.id, toIndex: 1 } })
+    expect(moved.queue.map(track => track.id)).toEqual([a.id, c.id, b.id])
+    expect(moved.currentTrack).toBe(playing.currentTrack)
+    expect(moved.currentTime).toBe(42)
+    expect(moved.isPlaying).toBe(true)
+    expect(moved.playbackRevision).toBe(playing.playbackRevision)
+    expect(reduce(moved, { type: 'NEXT_TRACK' }).currentTrack).toEqual(c)
+    const currentMoved = reduce(moved, { type: 'MOVE_QUEUED_TRACK', payload: { id: a.id, toIndex: 2 } })
+    expect(currentMoved.currentIndex).toBe(2)
+    expect(currentMoved.currentTrack).toBe(playing.currentTrack)
+  })
+  it('uses manual order after shuffle and ignores stale or invalid moves', () => {
+    const shuffled = reduce(started(), { type: 'TOGGLE_SHUFFLE' })
+    const moved = reduce(shuffled, { type: 'MOVE_QUEUED_TRACK', payload: { id: a.id, toIndex: 1 } })
+    expect(moved.isShuffle).toBe(false)
+    expect(moved.originalQueue).toEqual(moved.queue)
+    expect(reduce(reduce(moved, { type: 'TOGGLE_SHUFFLE' }), { type: 'TOGGLE_SHUFFLE' }).queue).toEqual(moved.queue)
+    for (const payload of [{ id: 'missing', toIndex: 0 }, { id: a.id, toIndex: -1 }, { id: a.id, toIndex: 99 }, { id: a.id, toIndex: NaN }]) {
+      expect(reduce(moved, { type: 'MOVE_QUEUED_TRACK', payload })).toBe(moved)
+    }
+  })
   it('selects outside the queue atomically and deduplicates append', () => {
     const c = { ...a, id: 'ccccccccccc' }
     let state = reduce(started(), { type: 'SET_TRACK', payload: c })

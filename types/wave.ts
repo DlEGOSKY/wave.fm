@@ -73,6 +73,7 @@ export type PlayerAction =
   | { type: 'AUTOPLAY_BLOCKED'; payload: boolean }
   | { type: 'PREV_TRACK' }
   | { type: 'APPEND_QUEUE'; payload: Track[] }
+  | { type: 'MOVE_QUEUED_TRACK'; payload: { id: string; toIndex: number } }
   | { type: 'PLAY_WAVE'; payload: { wave: Wave; queue: Track[] } }
   | { type: 'RESTORE_WAVE'; payload: { wave: Wave; queue: Track[]; trackId: string; seconds: number } }
   | { type: 'TOGGLE_SHUFFLE' }
