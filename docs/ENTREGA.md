@@ -134,3 +134,17 @@ No hay variables de Supabase ni una conexión de Supabase/Vercel confirmadas en 
 La búsqueda general y las otras doce waves siguen necesitando `YOUTUBE_API_KEY`. Para múltiples instancias quedan pendientes caché y límites compartidos. La app continúa usando video de YouTube; esta entrega no habilita audio independiente, descargas, reproducción de fondo ni un catálogo musical licenciado propio. Siguen pendientes las pruebas en móviles físicos.
 
 La compilación local se ofrece en `http://127.0.0.1:3005`; su disponibilidad depende del proceso. El lanzador `ABRIR-WAVE-FM.cmd` permite volver a iniciarlo. El procedimiento de configuración y los comandos de verificación están en [README.md](../README.md).
+
+## Publicación verificada — 28 de noviembre de 2026
+
+Esta sección actualiza el estado local descrito arriba. La [PR #1](https://github.com/DlEGOSKY/wave.fm/pull/1) se integró en `main`, commit `53c80e2c88947a54084b8d61132908f76293323a`. La beta está publicada en [wave-fm-five.vercel.app](https://wave-fm-five.vercel.app/).
+
+- El repositorio conserva su integración existente con Vercel, proyecto `dlegoskys-projects/wave-fm`. El despliegue de producción [41WuzXBZZobqdYLT1zm3kvh2f1Wk](https://vercel.com/dlegoskys-projects/wave-fm/41WuzXBZZobqdYLT1zm3kvh2f1Wk) terminó correctamente. La vista previa conserva la protección normal de Vercel; no se deshabilitó ni se intentó eludir.
+- El [workflow de la PR](https://github.com/DlEGOSKY/wave.fm/actions/runs/46196185360) pasó instalación limpia, tipos, lint, **88 pruebas**, build y **16 pruebas de navegador** en Chromium/WebKit y móvil emulado. El código revisado es `8e346bde01caf43129579b47bed169aaeb42c142`.
+- Se fijó Node.js a `24.x` en el manifiesto y el lockfile para mantener la línea verificada al desplegar. `vercel.json` declara el preset Next.js y los comandos reproducibles de instalación/compilación.
+- `npm run check:deployment -- https://wave-fm-five.vercel.app` aprobó portada, biblioteca, contrato de estado y **las seis respuestas editoriales completas**, cada una con tres videos reales y sin carga parcial.
+- La configuración de búsqueda ya existía en Vercel. Una consulta real `Tycho Awake official`, con máximo tres resultados, respondió 200 y devolvió tres videos, incluidos `Tycho - Awake` del canal Ghostly International. No se extrajo ni imprimió la credencial del servidor.
+- En el navegador integrado, desde la URL pública, se abrió Night Drive y se reprodujo **HOME – Resonance**. El elemento de video real mostró `paused: false`, `readyState: 4` y `currentTime: 19.379949`; el estado de la app coincidía con reproducción confirmada por YouTube. Después se pausó y se verificó el mensaje de pausa. No se certifican altavoces audibles ni dispositivos físicos.
+- La biblioteca pública respondió 200 y mostró el aviso de almacenamiento en el navegador. **Supabase todavía no está conectado ni configurado** en producción. No se creó una cuenta, no se aplicó la migración en un servicio remoto y no se simuló sincronización entre dispositivos.
+
+El único acceso de cuenta pendiente para activar la biblioteca remota es Supabase; los nombres de proyectos de Vercel ya se identificaron automáticamente mediante la integración de GitHub. Las notas anteriores sobre falta de clave se referían al entorno local, no al despliegue publicado.

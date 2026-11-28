@@ -143,4 +143,8 @@ npm run check:deployment -- https://wave-fm-five.vercel.app
 
 El comando verifica portada, biblioteca, contrato de configuración y las seis respuestas editoriales completas. No necesita secretos y rechaza redirecciones a pantallas de acceso. Un resultado correcto valida HTTP/metadatos; la reproducción se comprueba además en el iframe visible.
 
-Esta reparación es local. No se ha publicado, mezclado ni enviado a `main`. La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline.
+La beta se publicó el 28 de noviembre de 2026 en [wave-fm-five.vercel.app](https://wave-fm-five.vercel.app/), desde `main`, tras integrar la [PR #1](https://github.com/DlEGOSKY/wave.fm/pull/1). El proyecto existente de Vercel es `dlegoskys-projects/wave-fm` y su integración con GitHub despliega los cambios de `main`.
+
+La verificación pública comprobó las seis selecciones editoriales completas, una búsqueda real y reproducción de un video en el iframe. YouTube ya estaba configurado en producción; la configuración local puede seguir vacía. Supabase sigue pendiente de conexión/configuración: la biblioteca publicada conserva los datos en el navegador.
+
+La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline. Los resultados y límites de la verificación están en [docs/ENTREGA.md](docs/ENTREGA.md).
