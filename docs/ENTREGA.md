@@ -221,3 +221,14 @@ Las 121 pruebas de lógica en 20 archivos, tipos, lint y compilación de producc
 La revisión visual manual comprobó la pantalla con datos locales de Mi escucha y la recuperación de Géneros con el catálogo local sin configurar; no se observaron errores de consola. SMTP propio, acceso real de una cuenta, límites compartidos y pruebas en dispositivos físicos siguen pendientes. No se añadieron dependencias ni servicios de pago.
 
 La batería final de navegador aprobó los 80 casos en Chromium, WebKit y 320/390 px.
+
+
+## Continuidad personal y pantallas de Figma — 29 de noviembre de 2026
+
+Se conserva la última selección personal confirmada, con su cola, video y posición. Inicio prioriza el registro más reciente frente a los checkpoints de waves, y el reproductor vacío ofrece recuperar la selección mediante una acción explícita. Cargar la página no inicia reproducción ni crea un iframe antes de esa acción. Se valida el registro completo y se limita a 500 videos; una selección fallida sin reproducción confirmada no sustituye el punto anterior. Los registros de sesiones en pausa ya no se vuelven artificialmente recientes con cada temporizador. Los videos pegados por enlace usan una selección personal y dejan de heredar otra wave.
+
+Validación: 129 pruebas en 21 archivos, tipos, lint y build aprobados; 96 casos de navegador aprobados en Chromium, WebKit y móviles de 320/390 px. Una prueba del SDK verifica el video y startSeconds de recuperación, y los recorridos de interfaz comprueban recarga, ausencia de autoplay, orden, prioridad de Inicio, registro corrupto y enlaces tras una wave activa.
+
+La revisión local reprodujo un video desde su enlace, confirmó el elemento de video en marcha, pausó y recargó. El reproductor mostró el punto guardado y permaneció sin iframe hasta pulsar Retomar. Los límites de almacenamiento, cierre abrupto y disponibilidad de YouTube se describen en [design/CONTINUITY.md](../design/CONTINUITY.md).
+
+En Figma se añadieron dos vistas editables y tres estados con datos enteramente ficticios. El frame 10:521 contiene 64 textos y 40 instancias, sin imágenes rasterizadas de la interfaz. La revisión automática rechazó la captura con estado local; no se incorporó y se retiró todo el código temporal. El límite de herramientas de Starter impidió tres ajustes finales de altura de botones en el archivo de diseño; se documentaron los nodos y la corrección pendiente. La app conserva controles de 44 px comprobados. No se contrató un plan ni se expusieron datos de escucha al diseño.

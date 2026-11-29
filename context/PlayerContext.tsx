@@ -13,7 +13,7 @@ interface PlayerContextValue {
   dispatch: React.Dispatch<PlayerAction>
   playWave: (wave: Wave, queue: Track[], checkpoint?: { trackId: string; seconds: number }) => void
   playTrack: (track: Track, wave?: Wave) => void
-  playSelection: (tracks: Track[], trackId?: string) => void
+  playSelection: (tracks: Track[], trackId?: string, seconds?: number) => void
   togglePlay: () => void
   resume: () => void
   pause: () => void
@@ -40,7 +40,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (wave) dispatch({ type: 'PLAY_WAVE', payload: { wave, queue: [track] } })
     else dispatch({ type: 'SET_TRACK', payload: track })
   }, [])
-  const playSelection = useCallback((queue: Track[], trackId?: string) => dispatch({ type: 'PLAY_SELECTION', payload: { queue, trackId } }), [])
+  const playSelection = useCallback((queue: Track[], trackId?: string, seconds?: number) => dispatch({ type: 'PLAY_SELECTION', payload: { queue, trackId, seconds } }), [])
   const resume = useCallback(() => {
     dispatch({ type: 'REQUEST_PLAY', payload: true })
     commands.current?.play() // Keep the real user activation gesture.

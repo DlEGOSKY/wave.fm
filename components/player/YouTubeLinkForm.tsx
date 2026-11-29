@@ -13,7 +13,7 @@ export default function YouTubeLinkForm() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const request = useRef<AbortController | null>(null)
-  const { playTrack } = usePlayer()
+  const { playSelection } = usePlayer()
   const router = useRouter()
   useEffect(() => () => request.current?.abort(), [])
   const change = (value: string) => {
@@ -45,6 +45,6 @@ export default function YouTubeLinkForm() {
       <p id={`${inputId}-help`} className="link-help">Esta opción no necesita la clave de búsqueda. La disponibilidad del video depende de YouTube.</p>
     </form>
     {error && <p id={`${inputId}-error`} className="link-error" role="alert">{error}</p>}
-    {track && <div className="link-preview" role="status"><div className="relative w-16 h-12 flex-shrink-0 overflow-hidden rounded-lg"><Image src={track.thumbnail} alt="" fill sizes="64px" className="object-cover" /></div><div className="min-w-0 flex-1"><h3>{track.title}</h3><p>{track.channel}</p></div><button className="action-button" onClick={() => { playTrack(track); router.push('/reproductor') }}>Reproducir video</button></div>}
+    {track && <div className="link-preview" role="status"><div className="relative w-16 h-12 flex-shrink-0 overflow-hidden rounded-lg"><Image src={track.thumbnail} alt="" fill sizes="64px" className="object-cover" /></div><div className="min-w-0 flex-1"><h3>{track.title}</h3><p>{track.channel}</p></div><button className="action-button" onClick={() => { playSelection([track]); router.push('/reproductor') }}>Reproducir video</button></div>}
   </section>
 }
