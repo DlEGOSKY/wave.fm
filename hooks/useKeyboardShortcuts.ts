@@ -16,7 +16,7 @@ export function useKeyboardShortcuts() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
-      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || target?.closest('input, textarea, select, button, a, [role=button], [contenteditable=true]')) return
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || target?.closest('input, textarea, select, button, a, [role=button], [role=dialog], [contenteditable=true]')) return
 
       switch (e.key) {
         case ' ':

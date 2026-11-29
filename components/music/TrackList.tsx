@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Track } from '@/types/wave'
 import { useFavoritos } from '@/hooks/useFavoritos'
 import { HeartIcon, PlayIcon } from '@/components/ui/MusicIcons'
+import AddToCollectionButton from '@/components/ui/AddToCollectionButton'
 
 export default function TrackList({ tracks, onPlay, currentId }: { tracks: Track[]; onPlay: (id: string) => void; currentId?: string }) {
   const { favoritos, toggleFavorito } = useFavoritos()
@@ -16,6 +17,7 @@ export default function TrackList({ tracks, onPlay, currentId }: { tracks: Track
         <PlayIcon />
       </button>
       <button className="music-track-favorite" aria-label={(favorite ? 'Quitar de' : 'Añadir a') + ' favoritos ' + track.title} aria-pressed={favorite} onClick={() => toggleFavorito(track)}><HeartIcon filled={favorite} /></button>
+      <AddToCollectionButton track={track} />
     </li>
   })}</ol>
 }

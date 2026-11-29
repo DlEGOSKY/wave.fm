@@ -1,11 +1,10 @@
 'use client'
 import { Suspense, useEffect, useState } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
 import { useMusicSearch } from '@/hooks/useMusicSearch'
-import { useFavoritos } from '@/hooks/useFavoritos'
+import TrackList from '@/components/music/TrackList'
 import { WAVES } from '@/lib/waves'
 import WaveArtwork from '@/components/waves/WaveArtwork'
 import FeaturedWaves from '@/components/waves/FeaturedWaves'
@@ -17,8 +16,7 @@ function ExplorarContent() {
   const params = useSearchParams()
   const [query, setQuery] = useState(() => (params.get('q') ?? '').slice(0, 200))
   const search = useMusicSearch(query)
-  const { playSelection } = usePlayer()
-  const { favoritos, toggleFavorito } = useFavoritos()
+  const { state, playSelection } = usePlayer()
   const router = useRouter()
   useEffect(() => { setQuery((params.get('q') ?? '').slice(0, 200)) }, [params])
   const searching = query.trim().length >= 2
@@ -35,7 +33,7 @@ function ExplorarContent() {
         {search.status === 'loading' && <p role="status" className="search-state">Buscando videos…</p>}
         {search.status === 'error' && <div className="search-state"><p role="alert">{search.error}</p><button className="quiet-button" onClick={search.retry}>Reintentar búsqueda</button></div>}
         {search.status === 'success' && !search.tracks.length && <div className="search-state"><h3>No encontramos videos para «{query.trim()}».</h3><p>Prueba con el nombre del artista, otro título o un enlace de YouTube más abajo.</p></div>}
-        <ol>{search.tracks.map(track => <li key={track.id}><button className="search-track-play" aria-label={'Reproducir ' + track.title} onClick={() => { playSelection(search.tracks, track.id); router.push('/reproductor') }}>{track.thumbnail && <Image src={track.thumbnail} alt="" width={48} height={48} />}<span><strong>{track.title}</strong><small>{track.channel}</small></span><span aria-hidden="true">▶</span></button><button className="search-favorite" aria-label={(favoritos.some(item => item.id === track.id) ? 'Quitar de' : 'Añadir a') + ' favoritos ' + track.title} aria-pressed={favoritos.some(item => item.id === track.id)} onClick={() => toggleFavorito(track)}>{favoritos.some(item => item.id === track.id) ? '♥' : '♡'}</button></li>)}</ol>
+        <TrackList tracks={search.tracks} currentId={state.currentTrack?.id} onPlay={id => { playSelection(search.tracks, id); router.push('/reproductor') }} />
       </section>
     </> : <FeaturedWaves />}
     <details className="discovery-details"><summary>Más formas de escuchar</summary><CatalogNotice /><YouTubeLinkForm />{!searching && <div className="explore-more-waves">{WAVES.map(wave => <Link key={wave.id} href={'/wave/' + wave.id}>{wave.name} ↗</Link>)}</div>}</details>
