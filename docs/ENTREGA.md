@@ -204,3 +204,20 @@ Las colecciones se pueden exportar e importar mediante un archivo JSON versionad
 Verificación local: 114 pruebas de lógica en 17 archivos, tipos, lint y compilación de producción aprobados; los 60 casos de navegador cubren Chromium, WebKit y tamaños móviles 320/390 px. Los nuevos recorridos verifican teclado y Escape, búsqueda desde una wave activa, recuperación de errores, favoritos desde resultados, descarga real de JSON, importación con revisión, rechazo de archivos inválidos sin pérdida de datos, persistencia y recomendaciones reactivas. Se ejecutó axe sobre las interfaces nuevas. Los casos usan fixtures explícitos y no certifican reproducción de esos videos de prueba.
 
 La revisión visual manual comprobó Explorar, la búsqueda local de Jazz Cafe aun con el catálogo de videos local sin configurar, y la aparición de recomendaciones después de guardar esa wave. No se añadieron cuentas, servicios de pago ni dependencias para estas funciones. El correo público y la sincronización con una cuenta real conservan las limitaciones ya documentadas.
+
+
+## Coherencia con Figma, Géneros y Mi escucha — 29 de noviembre de 2026
+
+Se revisó la guía original mediante Figma: frame 2:83, sus 40 textos y una captura de la composición completa. Se verificaron la paleta de seis colores, las ilustraciones, la diferencia declarada entre Inter y Segoe UI y los tres principios de experiencia. Los hallazgos y pendientes están en [design/AUDIT.md](../design/AUDIT.md). La guía es una referencia de lenguaje visual y principios; aún no especifica todas las pantallas y estados del producto.
+
+La paleta compartida pasa a tokens versionados y una hoja CSS generada. Tailwind y los formularios, navegación, biblioteca, mensajes, panel de letras y controles comunes utilizan esa base. CI comprueba la hoja generada y los contrastes de texto. Los colores particulares de las waves y sus seis ilustraciones originales se conservan. El reproductor personal usa la paleta común y restablece su identidad al salir de una wave.
+
+Géneros recibe una jerarquía coherente, filas reutilizables y filtros accesibles. La selección deja de asociarse a Night Drive u otra wave activa; reproduce todo el resultado como cola personal y permite iniciar por cualquier video. Hay cancelación de solicitudes, recuperación de errores, aviso de selección parcial y estado vacío explícito.
+
+Mi escucha muestra tiempo confirmado, fechas distintas con escucha, videos iniciados y favoritos. Sustituye la racha calculada con fechas antiguas y distingue la wave con más tiempo de una elección explícita de favorito. Las waves se ordenan por tiempo registrado; las horas se agrupan por inicio de sesión y se ofrecen también en una tabla accesible. El alcance se explica: solo el tiempo de waves, hasta 500 sesiones locales; búsquedas, colecciones y enlaces quedan en historial, sin sumar todavía su tiempo.
+
+Las 121 pruebas de lógica en 20 archivos, tipos, lint y compilación de producción pasaron. La primera ejecución local de Vitest agotó el tiempo al iniciar varios workers; se repitió toda la batería con dos workers y pasó sin errores. Las verificaciones de navegador incluyen la paleta calculada, Segoe UI, botones de 44 px, ausencia de desbordamiento, perfiles vacíos y con datos, tabla horaria, favoritos reproducibles, Géneros después de una wave activa y recuperación parcial. Los fixtures no certifican videos reales.
+
+La revisión visual manual comprobó la pantalla con datos locales de Mi escucha y la recuperación de Géneros con el catálogo local sin configurar; no se observaron errores de consola. SMTP propio, acceso real de una cuenta, límites compartidos y pruebas en dispositivos físicos siguen pendientes. No se añadieron dependencias ni servicios de pago.
+
+La batería final de navegador aprobó los 80 casos en Chromium, WebKit y 320/390 px.

@@ -1,3 +1,4 @@
+import tokens from '@/design/tokens.json'
 // === lib/waves.ts ===
 import { Wave } from '@/types/wave'
 
@@ -239,6 +240,6 @@ export function getWaveById(id: string): Wave | undefined {
 }
 export const PERSONAL_SELECTION_VIEW = {
   name: 'Tu selección', tagline: 'Los videos que tú eliges.',
-  gradient: 'linear-gradient(135deg, #1A0A2E 0%, #0D0A1A 100%)',
-  color: { primary: '#7C3AED', secondary: '#C4B5FD', bg: '#0D0A1A', text: '#E8E0FF' },
+  gradient: 'linear-gradient(135deg, #1B2621, #0E120F)',
+  color: { primary: tokens.colors.accent, secondary: tokens.colors.text, bg: tokens.colors.bg, text: tokens.colors.text },
 }

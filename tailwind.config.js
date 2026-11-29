@@ -19,12 +19,12 @@ module.exports = {
     extend: {
       colors: {
         wave: {
-          bg:       '#060608',
-          surface:  '#0C0C12',
-          elevated: '#12121A',
-          border:   '#1A1A28',
-          text:     '#E0E0F0',
-          muted:    '#A09BB5',
+          bg: 'var(--ui-bg)',
+          surface: 'var(--ui-surface)',
+          elevated: 'var(--ui-elevated)',
+          border: 'var(--ui-border)',
+          text: 'var(--ui-text)',
+          muted: 'var(--ui-muted)',
         },
       },
       fontFamily: {

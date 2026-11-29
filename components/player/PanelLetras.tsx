@@ -50,13 +50,13 @@ function ContenidoLetras({ track }: { track: Track }) {
   if (error || !lyrics) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-3 py-16"
-        style={{ color: '#A09BB5' }}>
+        style={{ color: 'var(--ui-muted)' }}>
         <IconMusic/>
         <p className="text-sm text-wave-muted text-center px-4">
           {error ?? 'Letras no disponibles.'}
         </p>
         <p className="text-xs text-center px-6 opacity-60"
-          style={{ color: '#A09BB5' }}>
+          style={{ color: 'var(--ui-muted)' }}>
           Las letras están disponibles para canciones con nombre de artista claro.
           Videos de compilaciones o mixes no tienen letras.
         </p>
@@ -76,7 +76,7 @@ function ContenidoLetras({ track }: { track: Track }) {
             key={i}
             className="leading-relaxed text-sm"
             style={{
-              color: line.trim() === '' ? 'transparent' : '#E0E0F0',
+              color: line.trim() === '' ? 'transparent' : 'var(--ui-text)',
               marginBottom: line.trim() === '' ? '0.75rem' : '0.1rem',
               // Estrofas vacías actúan como separadores
               userSelect: 'text',
@@ -124,8 +124,8 @@ export default function PanelLetras({ open, onClose }: PanelLetrasProps) {
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             className="fixed bottom-0 left-0 right-0 z-50 flex flex-col rounded-t-2xl sm:rounded-t-none sm:rounded-l-2xl"
             style={{
-              backgroundColor: '#0C0C12',
-              borderTop: '0.5px solid #1A1A28',
+              backgroundColor: 'var(--ui-inset)',
+              borderTop: '0.5px solid var(--ui-border)',
               maxHeight: '85vh',
               // En desktop ocupa el lado derecho
             }}
@@ -137,7 +137,7 @@ export default function PanelLetras({ open, onClose }: PanelLetrasProps) {
 
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b flex-shrink-0"
-              style={{ borderColor: '#1A1A28' }}>
+              style={{ borderColor: 'var(--ui-border)' }}>
               <div>
                 <p className="text-sm font-semibold text-wave-text">Letras</p>
                 {currentTrack && (

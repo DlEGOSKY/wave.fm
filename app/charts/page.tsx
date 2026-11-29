@@ -1,203 +1,32 @@
-// === app/charts/page.tsx ===
 'use client'
-
-import { useState, useEffect, useCallback, useRef } from 'react'
-import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
+import Link from 'next/link'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
-import { apiGet } from '@/lib/api'
-import { applyWaveColors } from '@/lib/utils'
-import { WAVES } from '@/lib/waves'
-import { Track } from '@/types/wave'
-import BotonFavorito from '@/components/ui/BotonFavorito'
+import { useGenreSelection } from '@/hooks/useGenreSelection'
+import TrackList from '@/components/music/TrackList'
 
 const GENRES = [
-  { id: 'global',     label: 'Global' },
-  { id: 'latino',     label: 'Latino' },
-  { id: 'hiphop',     label: 'Hip Hop' },
-  { id: 'pop',        label: 'Pop' },
-  { id: 'electronic', label: 'Electronic' },
-  { id: 'rock',       label: 'Rock' },
+  { id: 'global', label: 'Variado' }, { id: 'latino', label: 'Latino' },
+  { id: 'hiphop', label: 'Hip hop' }, { id: 'pop', label: 'Pop' },
+  { id: 'electronic', label: 'Electrónica' }, { id: 'rock', label: 'Rock' },
 ]
-
-function formatTime(s: number) {
-  if (!s) return ''
-  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-}
-
-export default function ChartsPage() {
-  const [genre, setGenre]     = useState('global')
-  const [tracks, setTracks]   = useState<Track[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState<string | null>(null)
-
-  const { state, playTrack }  = usePlayer()
-  const router                = useRouter()
-
-  const requestRef = useRef<AbortController | null>(null)
-  const loadChart = useCallback(async (g: string) => {
-    requestRef.current?.abort()
-    const controller = new AbortController()
-    requestRef.current = controller
-    setLoading(true); setError(null); setTracks([])
-    try {
-      const data = await apiGet<{ tracks: Track[] }>(`/api/charts?genre=${encodeURIComponent(g)}`, controller.signal)
-      if (!controller.signal.aborted) setTracks(data.tracks)
-    } catch (error) {
-      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'No se pudo cargar la selección.')
-    } finally { if (!controller.signal.aborted) setLoading(false) }
-  }, [])
-  useEffect(() => { void loadChart(genre); return () => requestRef.current?.abort() }, [genre, loadChart])
-
-  const handlePlay = (track: Track) => {
-    if (!state.activeWave) {
-      const wave = WAVES[0]
-      applyWaveColors(wave.color)
-      playTrack(track, wave)
-      router.push(`/wave/${wave.id}`)
-    } else {
-      playTrack(track)
-    }
-  }
-
-  const isActive = (track: Track) => state.currentTrack?.id === track.id
-
-  return (
-    <div className="px-6 py-7 max-w-2xl">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
-          Por género
-        </h1>
-        <p className="text-xs text-wave-muted">
-          Selecciones de YouTube por género · No es un ranking oficial
-        </p>
-      </div>
-
-      {/* Selector de género */}
-      <div className="flex gap-2 flex-wrap mb-6">
-        {GENRES.map(g => (
-          <button
-            key={g.id}
-            onClick={() => setGenre(g.id)}
-            className="px-3 py-1.5 rounded-full text-xs font-medium transition-all"
-            style={{
-              backgroundColor: genre === g.id ? 'var(--wave-primary)' : '#0C0C12',
-              color: genre === g.id ? '#fff' : '#A09BB5',
-              border: `0.5px solid ${genre === g.id ? 'var(--wave-primary)' : '#1A1A28'}`,
-            }}
-          >
-            {g.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Lista */}
-      {loading ? (
-        <div className="space-y-2">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 py-2.5 animate-pulse">
-              <div className="w-5 h-3 bg-wave-surface rounded"/>
-              <div className="w-9 h-9 bg-wave-surface rounded-md flex-shrink-0"/>
-              <div className="flex-1 space-y-1.5">
-                <div className="h-3 bg-wave-surface rounded w-2/3"/>
-                <div className="h-2.5 bg-wave-surface rounded w-1/3"/>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : error ? (
-        <div className="text-center py-16">
-          <p className="text-sm text-wave-muted mb-3">{error}</p>
-          <button
-            onClick={() => loadChart(genre)}
-            className="text-xs px-4 py-2 rounded-lg border border-wave-border text-wave-muted hover:text-wave-text transition-colors"
-          >
-            Reintentar
-          </button>
-        </div>
-      ) : (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={genre}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="space-y-0.5"
-          >
-            {tracks.map((track, i) => (
-              <motion.div
-                key={track.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.03, duration: 0.2 }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left group transition-colors hover:bg-wave-surface"
-                style={isActive(track) ? { backgroundColor: '#0C0C12' } : {}}
-              >
-                <button onClick={() => handlePlay(track)} className="flex flex-1 min-w-0 items-center gap-3 text-left" aria-label={`Reproducir ${track.title}`}>
-                {/* Posición */}
-                <div className="w-6 text-center flex-shrink-0">
-                  {isActive(track) ? (
-                    <div className="flex items-end justify-center gap-px" style={{ height: 14 }}>
-                      {[1, 1.5, 1].map((h, j) => (
-                        <div key={j} style={{
-                          width: 2, height: `${h * 8}px`, borderRadius: 1,
-                          backgroundColor: 'var(--wave-primary)',
-                          animationName: 'wavePulse',
-                          animationDuration: `${0.6 + j * 0.2}s`,
-                          animationTimingFunction: 'ease-in-out',
-                          animationIterationCount: 'infinite',
-                          animationDirection: j === 1 ? 'alternate' : 'alternate-reverse',
-                        }}/>
-                      ))}
-                    </div>
-                  ) : (
-                    <span className="text-xs font-mono text-wave-muted">
-                      {i + 1}
-                    </span>
-                  )}
-                </div>
-
-                {/* Thumbnail */}
-                <div className="relative w-9 h-9 rounded-md overflow-hidden flex-shrink-0 bg-wave-elevated">
-                  {track.thumbnail && (
-                    <Image src={track.thumbnail} alt={track.title}
-                      fill className="object-cover" sizes="36px"/>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate"
-                    style={{ color: isActive(track) ? 'var(--wave-primary)' : undefined }}>
-                    {track.title}
-                  </p>
-                  <p className="text-[11px] text-wave-muted truncate">{track.channel}</p>
-                </div>
-
-                {/* Duración */}
-                {track.duration > 0 && (
-                  <span className="text-[10px] text-wave-muted font-mono flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {formatTime(track.duration)}
-                  </span>
-                )}
-
-                </button>
-                {/* Favorito */}
-                <div onClick={e => e.stopPropagation()}>
-                  <BotonFavorito
-                    track={track}
-                    size="sm"
-                    primaryColor="var(--wave-primary)"
-                  />
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      )}
-    </div>
-  )
+export default function GenresPage() {
+  const [genre, setGenre] = useState('global')
+  const selection = useGenreSelection(genre)
+  const { state, playSelection } = usePlayer()
+  const router = useRouter()
+  const label = GENRES.find(item => item.id === genre)!.label
+  return <div className="genres-page">
+    <header className="product-page-heading"><p className="eyebrow">SIGUE OTRO SONIDO</p><h1>Géneros</h1><p>Explora videos por estilo y crea un recorrido con lo que encuentres. Cada selección reúne videos encontrados en YouTube para ese estilo.</p></header>
+    <div className="genre-filters" role="group" aria-label="Elegir género">{GENRES.map(item => <button key={item.id} aria-pressed={genre === item.id} onClick={() => setGenre(item.id)}>{item.label}</button>)}</div>
+    <section aria-labelledby="genre-title" aria-busy={selection.status === 'loading'}>
+      <div className="section-heading"><h2 id="genre-title">{label}</h2>{selection.status === 'success' && <span>{selection.tracks.length} videos</span>}</div>
+      {selection.status === 'loading' && <p role="status" className="search-state">Buscando una selección de {label.toLocaleLowerCase('es')}…</p>}
+      {selection.status === 'error' && <div className="search-state"><p role="alert">{selection.error}</p><div className="studio-actions"><button className="quiet-button" onClick={selection.retry}>Reintentar selección</button><Link className="quiet-button" href="/">Escuchar waves editoriales</Link></div></div>}
+      {selection.status === 'success' && !selection.tracks.length && <div className="search-state"><h3>Esta búsqueda no devolvió videos.</h3><p>Elige otro género o vuelve a intentarlo.</p><button className="quiet-button" onClick={selection.retry}>Reintentar selección</button></div>}
+      {selection.partial && <p role="status" className="genre-notice">Parte de la búsqueda no respondió. Puedes escuchar estos videos o reintentar para completar la selección. <button onClick={selection.retry}>Reintentar selección</button></p>}
+      <TrackList tracks={selection.tracks} currentId={state.currentTrack?.id} onPlay={id => { playSelection(selection.tracks, id); router.push('/reproductor') }} />
+    </section>
+  </div>
 }

@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { usePlayer } from '@/context/PlayerContext'
 import { useMusicSearch } from '@/hooks/useMusicSearch'
+import { SearchIcon } from '@/components/ui/MusicIcons'
 
 export default function TopbarSearch() {
   const [query, setQuery] = useState('')
@@ -31,7 +32,7 @@ export default function TopbarSearch() {
   }
   function explore() { setOpen(false); router.push('/explorar?q=' + encodeURIComponent(query.trim())) }
   return <div ref={container} className="global-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-    <div className="global-search-input"><span aria-hidden="true">⌕</span><input ref={input} type="search" role="combobox" aria-label="Buscar música" aria-autocomplete="list" aria-expanded={visible} aria-controls={visible ? id + '-list' : undefined} aria-activedescendant={visible && selected >= 0 ? id + '-' + selected : undefined} value={query} maxLength={200} placeholder="Canciones, artistas…" autoComplete="off"
+    <div className="global-search-input"><SearchIcon /><input ref={input} type="search" role="combobox" aria-label="Buscar música" aria-autocomplete="list" aria-expanded={visible} aria-controls={visible ? id + '-list' : undefined} aria-activedescendant={visible && selected >= 0 ? id + '-' + selected : undefined} value={query} maxLength={200} placeholder="Canciones, artistas…" autoComplete="off"
       onChange={event => { setQuery(event.target.value); setActive(-1); setOpen(true) }} onFocus={() => setOpen(true)}
       onKeyDown={event => {
         if (event.key === 'Escape') { event.preventDefault(); setOpen(false); setActive(-1) }

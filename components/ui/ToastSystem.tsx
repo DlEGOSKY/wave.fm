@@ -47,10 +47,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               transition={{ duration: 0.2 }}
               className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-medium"
               style={{
-                backgroundColor: '#12121A',
-                border: '0.5px solid #1A1A28',
+                backgroundColor: 'var(--ui-surface)',
+                border: '0.5px solid var(--ui-border)',
                 boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
-                color: '#E0E0F0',
+                color: 'var(--ui-text)',
                 backdropFilter: 'blur(8px)',
               }}
             >
@@ -65,31 +65,31 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastIcon({ icon }: { icon?: Toast['icon'] }) {
-  const style = { color: 'var(--wave-primary)', flexShrink: 0 }
+  const style = { color: 'var(--ui-accent)', flexShrink: 0 }
   switch (icon) {
     case 'heart':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--wave-primary)" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--ui-accent)" style={style}>
         <path d="M7 12.5s-6-3.9-6-7.8a3.5 3.5 0 0 1 6-2.3 3.5 3.5 0 0 1 6 2.3c0 3.9-6 7.8-6 7.8z"/>
       </svg>
     case 'volume':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--wave-primary)" strokeWidth="1.3" strokeLinecap="round" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ui-accent)" strokeWidth="1.3" strokeLinecap="round" style={style}>
         <path d="M2 5H1v4h1l3.5 2.5V2.5L2 5zM9 5a3 3 0 0 1 0 4"/>
       </svg>
     case 'shuffle':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--wave-primary)" strokeWidth="1.3" strokeLinecap="round" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ui-accent)" strokeWidth="1.3" strokeLinecap="round" style={style}>
         <path d="M2 4h2a3 3 0 0 1 3 3 3 3 0 0 0 3 3h2M2 10h2a3 3 0 0 0 3-3"/>
         <path d="M9 2.5l2.5 1.5-2.5 1.5M9 9l2.5 1.5-2.5 1.5"/>
       </svg>
     case 'next':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--wave-primary)" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--ui-accent)" style={style}>
         <path d="M2 3h1l4 4-4 4H2V3zm4 0h1l4 4-4 4H6V3z"/>
       </svg>
     case 'prev':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--wave-primary)" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="var(--ui-accent)" style={style}>
         <path d="M12 3h-1L7 7l4 4h1V3zm-4 0H7L3 7l4 4h1V3z"/>
       </svg>
     case 'wave':
-      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--wave-primary)" strokeWidth="1.3" strokeLinecap="round" style={style}>
+      return <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--ui-accent)" strokeWidth="1.3" strokeLinecap="round" style={style}>
         <path d="M1 7 Q3 3 5 7 Q7 11 9 7 Q11 3 13 7"/>
       </svg>
     default:
