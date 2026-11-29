@@ -35,7 +35,11 @@ describe('session definitions and links', () => {
   })
   it('filters vocals and rotates without duplicating or losing eligible videos', () => {
     const good = EDITORIAL_WAVES.find(wave => wave.id === 'good-vibes')!
-    expect(editorialSelection(good, { vocals: 'instrumental', entry: 2 })).toEqual(good.videos.filter(video => video.instrumental))
+    const filtered = editorialSelection(good, { vocals: 'instrumental', entry: 2 })
+    expect(filtered).toHaveLength(4)
+    expect(filtered.every(video => video.instrumental)).toBe(true)
+    expect(filtered[0].id).toBe('n4tK7LYFxI0')
+    expect(new Set(filtered.map(video => video.id))).toEqual(new Set(good.videos.filter(video => video.instrumental).map(video => video.id)))
     expect(editorialSelection(good, { vocals: 'all', entry: 1 })[0]).toEqual(good.videos[1])
     for (const wave of EDITORIAL_WAVES) expect(new Set(wave.videos.map(video => video.id)).size).toBe(wave.videos.length)
   })

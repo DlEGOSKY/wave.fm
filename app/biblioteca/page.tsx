@@ -13,6 +13,7 @@ import { Track } from '@/types/wave'
 import { formatTime } from '@/lib/utils'
 import SavedWaveLibrary from '@/components/waves/SavedWaveLibrary'
 import LibraryAccount from '@/components/waves/LibraryAccount'
+import CollectionsLibrary from '@/components/waves/CollectionsLibrary'
 
 function IconTrash() {
   return (
@@ -48,7 +49,7 @@ function TrackFavoritoRow({ track, index, onPlay, onEliminar, isActive }: {
       className="flex items-center gap-3 px-3 py-2.5 rounded-lg group transition-colors hover:bg-wave-surface"
     >
       {/* Número / play */}
-      <div className="w-6 text-center flex-shrink-0">
+      <div className="w-11 text-center flex-shrink-0">
         <button onClick={() => onPlay(track)} aria-label={`Reproducir ${track.title}`} style={{ color: 'var(--wave-secondary)' }}><IconPlay /></button>
       </div>
 
@@ -90,13 +91,13 @@ function TrackFavoritoRow({ track, index, onPlay, onEliminar, isActive }: {
 export default function BibliotecaPage() {
   const { favoritos, eliminarFavorito, limpiarFavoritos } = useFavoritos()
   const { historial } = useHistorial()
-  const [tab, setTab] = useState<'favoritos' | 'historial'>('favoritos')
-  const { state, playTrack } = usePlayer()
+  const [tab, setTab] = useState<'waves' | 'colecciones' | 'favoritos' | 'historial'>('waves')
+  const { state, playSelection } = usePlayer()
   const router = useRouter()
   const [confirmLimpiar, setConfirmLimpiar] = useState(false)
 
   const handlePlay = (track: Track) => {
-    playTrack(track)
+    playSelection(tab === 'favoritos' ? favoritos : [track], track.id)
     router.push('/reproductor')
   }
 
@@ -105,33 +106,30 @@ export default function BibliotecaPage() {
   const minutos = Math.floor((totalDuracion % 3600) / 60)
 
   return (
-    <div className="px-6 py-7 max-w-2xl">
-      <SavedWaveLibrary />
-      <LibraryAccount />
+    <div className="library-page">
+      <header className="library-page-heading"><p className="eyebrow">TU MÚSICA, A TU MANERA</p><h1>Mi Biblioteca</h1><p>Guarda un momento, reúne tus descubrimientos y vuelve cuando quieras.</p></header>
       {/* Header */}
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-wave-surface rounded-lg p-1 w-fit">
-        {(['favoritos', 'historial'] as const).map(t => (
+      <div className="library-navigation" aria-label="Secciones de la biblioteca">
+        {(['waves', 'colecciones', 'favoritos', 'historial'] as const).map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className="px-4 py-1.5 rounded-md text-xs font-medium transition-all capitalize"
-            style={{
-              backgroundColor: tab === t ? 'var(--wave-primary)' : 'transparent',
-              color: tab === t ? '#fff' : '#A09BB5',
-            }}
+            aria-pressed={tab === t}
           >
-            {t === 'favoritos' ? `Favoritos (${favoritos.length})` : `Historial (${historial.length})`}
+            {t === 'waves' ? 'Waves guardadas' : t === 'colecciones' ? 'Colecciones' : t === 'favoritos' ? `Favoritos (${favoritos.length})` : `Historial (${historial.length})`}
           </button>
         ))}
       </div>
+      {tab === 'waves' && <><SavedWaveLibrary /><LibraryAccount /></>}
+      {tab === 'colecciones' && <CollectionsLibrary />}
 
-      <div className="flex items-start justify-between mb-4">
+      {(tab === 'favoritos' || tab === 'historial') && <div className="flex items-start justify-between mb-4">
         <div>
-          <h1 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
-            Mi Biblioteca
-          </h1>
-          {favoritos.length > 0 && (
+          <h2 className="font-display font-bold text-2xl text-wave-text tracking-tight mb-1">
+            {tab === 'favoritos' ? 'Tus favoritos' : 'Tu historial'}
+          </h2>
+          {tab === 'favoritos' && favoritos.length > 0 && (
             <p className="text-xs text-wave-muted">
               {favoritos.length} {favoritos.length === 1 ? 'canción' : 'canciones'}
               {totalDuracion > 0 && ` · ${horas > 0 ? `${horas}h ` : ''}${minutos}m`}
@@ -139,7 +137,7 @@ export default function BibliotecaPage() {
           )}
         </div>
 
-        {favoritos.length > 0 && (
+        {tab === 'favoritos' && favoritos.length > 0 && (
           <div>
             {confirmLimpiar ? (
               <div className="flex items-center gap-2">
@@ -167,7 +165,7 @@ export default function BibliotecaPage() {
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Lista de favoritos */}
       {tab === 'favoritos' && (favoritos.length === 0 ? (

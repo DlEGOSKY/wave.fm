@@ -1,0 +1,68 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://www.youtube.com/iframe_api', route => route.abort())
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('wavefm:favoritos')) localStorage.setItem('wavefm:favoritos', JSON.stringify([
+      { id: 'aaaaaaaaaaa', title: '[QA] Alpha', channel: '[QA] Channel', thumbnail: '', duration: 100 },
+      { id: 'bbbbbbbbbbb', title: '[QA] Beta', channel: '[QA] Channel', thumbnail: '', duration: 90 },
+    ]))
+  })
+})
+
+test('organizes favorites independently, persists order and restores archived collections', async ({ page }) => {
+  await page.goto('/biblioteca')
+  await page.getByRole('button', { name: 'Colecciones', exact: true }).click()
+  await page.getByRole('button', { name: 'Nueva colección', exact: true }).click()
+  await page.getByLabel('Nombre de la colección', { exact: true }).fill('Mi viaje')
+  await page.getByRole('button', { name: 'Portada Focus Deep', exact: true }).click()
+  await page.getByRole('button', { name: 'Crear colección', exact: true }).click()
+  await page.getByRole('button', { name: 'Añadir los 2 favoritos disponibles', exact: true }).click()
+  await page.getByRole('button', { name: 'Subir [QA] Beta', exact: true }).click()
+  await expect(page.locator('.collection-track-list > li').first()).toHaveAttribute('data-track-id', 'bbbbbbbbbbb')
+  await expect(page.getByRole('button', { name: 'Bajar [QA] Beta', exact: true })).toBeFocused()
+  await page.getByRole('button', { name: 'Editar colección', exact: true }).click()
+  await page.getByLabel('Nombre de la colección', { exact: true }).fill('Mi viaje de noche')
+  await page.getByRole('button', { name: 'Guardar cambios', exact: true }).click()
+  await page.getByRole('button', { name: 'Favoritos (2)', exact: true }).click()
+  await page.getByRole('button', { name: 'Limpiar todo', exact: true }).click()
+  await page.getByRole('button', { name: 'Sí, limpiar', exact: true }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Colecciones', exact: true }).click()
+  await page.locator('.collection-card').filter({ hasText: 'Mi viaje de noche' }).click()
+  await expect(page.getByRole('button', { name: 'Reproducir [QA] Alpha', exact: true })).toBeVisible()
+  await expect(page.locator('.collection-track-list > li').first()).toHaveAttribute('data-track-id', 'bbbbbbbbbbb')
+  await expect(page.locator('.collection-detail-art [data-artwork]')).toHaveAttribute('data-artwork', 'focus-deep')
+  const scan = await new AxeBuilder({ page }).include('.collections-library').withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(scan.violations).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Archivar colección', exact: true }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Colecciones', exact: true }).click()
+  await expect(page.locator('.collection-card')).toHaveCount(0)
+  await page.getByText('Archivadas (1)', { exact: true }).click()
+  await page.getByRole('button', { name: 'Restaurar Mi viaje de noche', exact: true }).click()
+  await page.locator('.collection-card').filter({ hasText: 'Mi viaje de noche' }).click()
+  await page.getByRole('button', { name: 'Escuchar colección', exact: true }).click()
+  await expect(page).toHaveURL(/\/reproductor$/)
+  await expect(page.locator('.now-playing h2')).toHaveText('[QA] Beta')
+  await expect(page.getByRole('button', { name: 'Cola (2)', exact: true })).toBeVisible()
+  await expect(page.locator('.wave-player')).toContainText('SELECCIÓN PERSONAL')
+})
+
+test('creates an empty collection safely and explains duplicate names', async ({ page }) => {
+  await page.goto('/biblioteca')
+  await page.getByRole('button', { name: 'Colecciones', exact: true }).click()
+  await page.getByRole('button', { name: 'Nueva colección', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Crear colección', exact: true })).toBeDisabled()
+  await page.getByLabel('Nombre de la colección', { exact: true }).fill('Mi calma')
+  await page.getByRole('button', { name: 'Crear colección', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Escuchar colección', exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: '← Todas mis colecciones', exact: true }).click()
+  await page.getByRole('button', { name: 'Nueva colección', exact: true }).click()
+  await page.getByLabel('Nombre de la colección', { exact: true }).fill(' MI CALMA ')
+  await page.getByRole('button', { name: 'Crear colección', exact: true }).click()
+  await expect(page.getByRole('status')).toHaveText('Ya tienes una colección con ese nombre.')
+  await expect(page.locator('.collection-card')).toHaveCount(1)
+})

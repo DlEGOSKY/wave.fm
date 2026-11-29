@@ -17,6 +17,12 @@ function select(state: PlayerState, index: number): PlayerState {
 }
 export function playerReducer(state: PlayerState, action: PlayerAction): PlayerState {
   switch (action.type) {
+    case 'PLAY_SELECTION': {
+      const queue = unique(action.payload.queue)
+      if (!queue.length) return state
+      const index = queue.findIndex(track => track.id === action.payload.trackId)
+      return select({ ...state, queue, originalQueue: queue, activeWave: null, isShuffle: false }, Math.max(0, index))
+    }
     case 'RESTORE_WAVE': {
       const queue = unique(action.payload.queue)
       if (!queue.length) return state

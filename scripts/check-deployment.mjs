@@ -32,9 +32,9 @@ await check('configuration', async () => {
 for (const id of ['night-drive', 'focus-deep', 'chill-wave', 'jazz-cafe', 'good-vibes', 'gym-mode']) {
   await check(id, async () => {
     const data = await (await request(`/api/wave?id=${id}`)).json()
-    if (data.source !== 'editorial' || data.wave?.id !== id || data.partial || data.tracks?.length !== 3 ||
+    if (data.source !== 'editorial' || data.wave?.id !== id || data.partial || data.tracks?.length !== 6 ||
         !data.tracks.every(track => /^[\w-]{11}$/.test(track.id) && typeof track.title === 'string' && track.title.trim() && typeof track.channel === 'string' && track.channel.trim() && !track.title.startsWith('[QA]'))) {
-      throw new Error('Expected three complete editorial videos resolved by the production provider.')
+      throw new Error('Expected six complete editorial videos resolved by the production provider.')
     }
     return `${data.tracks.length} real video records; playback must be checked in the visible player`
   })

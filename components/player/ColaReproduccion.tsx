@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { usePlayer } from '@/context/PlayerContext'
 import { formatTime } from '@/lib/utils'
 import BotonFavorito from '@/components/ui/BotonFavorito'
+import { useCollections } from '@/hooks/useCollections'
+import { getEditorialWave } from '@/lib/wave-sessions'
 
 export default function ColaReproduccion({ open, onClose }: { open: boolean; onClose: () => void }) {
   const panelRef = useDialogFocus(open, onClose)
@@ -14,6 +16,12 @@ export default function ColaReproduccion({ open, onClose }: { open: boolean; onC
   const activeRef = useRef<HTMLButtonElement>(null)
   const pendingFocus = useRef<{ id: string; direction: 'up' | 'down' } | null>(null)
   const [message, setMessage] = useState('')
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [collectionName, setCollectionName] = useState('')
+  const { create } = useCollections()
+  const saveInput = useRef<HTMLInputElement>(null)
+  const saveButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (open && saveOpen) saveInput.current?.focus() }, [open, saveOpen])
   useEffect(() => { if (open) { activeRef.current?.scrollIntoView({ block: 'nearest' }); setMessage('') } }, [open])
   useLayoutEffect(() => {
     const target = pendingFocus.current
@@ -47,7 +55,16 @@ export default function ColaReproduccion({ open, onClose }: { open: boolean; onC
           <div className="queue-item-tools"><span>{isActive ? state.isPlaying ? 'Sonando ahora' : 'Video actual' : index < currentIndex ? 'Anterior' : 'A continuación'}{track.duration > 0 ? ` · ${formatTime(track.duration)}` : ''}</span><div><button className="queue-move" data-direction="up" aria-label={`Subir ${track.title}`} disabled={index === 0} onClick={() => move(track.id, track.title, index - 1, 'up')}>↑</button><button className="queue-move" data-direction="down" aria-label={`Bajar ${track.title}`} disabled={index === queue.length - 1} onClick={() => move(track.id, track.title, index + 1, 'down')}>↓</button></div></div>
         </li>
       }) : <li className="queue-empty">Tu cola está vacía. Elige una wave para empezar.</li>}</ol>
-      <footer className="queue-footer"><p role="status" aria-live="polite">{message || (currentIndex >= 0 ? `Video ${currentIndex + 1} de ${queue.length} · ${queue.length - currentIndex - 1} por escuchar` : 'Tu siguiente selección empieza aquí.')}</p></footer>
+      <footer className="queue-footer"><p role="status" aria-live="polite">{message || (currentIndex >= 0 ? `Video ${currentIndex + 1} de ${queue.length} · ${queue.length - currentIndex - 1} por escuchar` : 'Tu siguiente selección empieza aquí.')}</p>
+        <button ref={saveButton} className="quiet-button" disabled={!queue.length} onClick={() => { setCollectionName(activeWave?.name ?? 'Mi selección'); setSaveOpen(value => !value) }}>Guardar como colección</button>
+        {saveOpen && <form className="queue-save" onSubmit={event => {
+          event.preventDefault()
+          const artworkId = activeWave && getEditorialWave(activeWave.id) ? activeWave.id : 'night-drive'
+          const result = create(collectionName, artworkId, queue)
+          setMessage(!result.ok ? result.message : result.persisted ? 'Colección guardada. Ábrela en Biblioteca → Colecciones.' : 'El navegador no permite guardar datos. La colección se conserva solo en esta pestaña.')
+          if (result.ok) { setSaveOpen(false); saveButton.current?.focus() }
+        }}><label htmlFor="queue-collection-name">Nombre de la colección</label><input ref={saveInput} id="queue-collection-name" value={collectionName} onChange={event => setCollectionName(event.target.value)} required maxLength={60} /><div><button className="action-button" disabled={!collectionName.trim()}>Guardar cola</button><button type="button" className="quiet-button" onClick={() => { setSaveOpen(false); saveButton.current?.focus() }}>Cancelar</button></div></form>}
+      </footer>
     </motion.div>
   </>}</AnimatePresence>
 }
