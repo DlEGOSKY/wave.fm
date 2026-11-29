@@ -81,6 +81,9 @@ describe('real resume command and confirmed checkpoints', () => {
     act(() => player.dispatch({ type: 'SET_CURRENT_TIME', payload: 42 }))
     act(() => player.pause())
     expect(JSON.parse(localStorage.getItem(CHECKPOINTS_KEY)!)[0].seconds).toBe(42)
+    const recordedAt = JSON.parse(localStorage.getItem(CHECKPOINTS_KEY)!)[0].updatedAt
+    act(() => vi.advanceTimersByTime(15000))
+    expect(JSON.parse(localStorage.getItem(CHECKPOINTS_KEY)!)[0].updatedAt).toBe(recordedAt)
     expect(fetchRelated).not.toHaveBeenCalled()
   })
   it('keeps the latest options when an older selection completes late', async () => {

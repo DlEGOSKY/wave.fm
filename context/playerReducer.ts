@@ -21,7 +21,9 @@ export function playerReducer(state: PlayerState, action: PlayerAction): PlayerS
       const queue = unique(action.payload.queue)
       if (!queue.length) return state
       const index = queue.findIndex(track => track.id === action.payload.trackId)
-      return select({ ...state, queue, originalQueue: queue, activeWave: null, isShuffle: false }, Math.max(0, index))
+      const restored = select({ ...state, queue, originalQueue: queue, activeWave: null, isShuffle: false }, Math.max(0, index))
+      const seconds = action.payload.seconds
+      return { ...restored, resumeAt: index >= 0 && typeof seconds === 'number' && Number.isFinite(seconds) ? Math.min(604800, Math.max(0, seconds)) : 0 }
     }
     case 'RESTORE_WAVE': {
       const queue = unique(action.payload.queue)

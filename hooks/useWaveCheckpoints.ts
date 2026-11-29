@@ -11,12 +11,15 @@ export function useCheckpointRecorder() {
   const { session } = useWaveQueue()
   const snapshot = useRef<WaveCheckpoint | null>(null)
   const confirmedRevision = useRef(-1)
+  const recordedAt = useRef(0)
   const flush = useCallback(() => {
     const value = snapshot.current
     if (!value) return
     const key = sessionKey(value.waveId, value.options)
     const current = readList(CHECKPOINTS_KEY, isCheckpoint)
-    writeList(CHECKPOINTS_KEY, [{ ...value, updatedAt: Date.now() }, ...current.filter(old => sessionKey(old.waveId, old.options) !== key)].slice(0, 30))
+    const existing = current.find(old => sessionKey(old.waveId, old.options) === key)
+    if (existing && existing.updatedAt >= value.updatedAt) return
+    writeList(CHECKPOINTS_KEY, [{ ...value }, ...current.filter(old => sessionKey(old.waveId, old.options) !== key)].slice(0, 30))
   }, [])
   useEffect(() => {
     if (snapshot.current && (snapshot.current.trackId !== state.currentTrack?.id || snapshot.current.waveId !== state.activeWave?.id)) {
@@ -25,7 +28,8 @@ export function useCheckpointRecorder() {
     }
     if (state.isPlaying) confirmedRevision.current = state.playbackRevision
     if (session && state.activeWave?.id === session.waveId && state.currentTrack && state.currentTime > 0 && confirmedRevision.current === state.playbackRevision) {
-      snapshot.current = { waveId: session.waveId, options: session.options, trackId: state.currentTrack.id, seconds: state.currentTime, updatedAt: Date.now() }
+      recordedAt.current = Math.max(Date.now(), recordedAt.current + 1)
+      snapshot.current = { waveId: session.waveId, options: session.options, trackId: state.currentTrack.id, seconds: state.currentTime, updatedAt: recordedAt.current }
       if (!state.isPlaying) flush()
     }
   }, [state.currentTime, state.isPlaying, state.currentTrack, state.activeWave, state.playbackRevision, session, flush])

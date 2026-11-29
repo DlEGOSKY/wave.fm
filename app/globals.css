@@ -367,3 +367,13 @@ input[type=range]::-webkit-slider-thumb { margin-top: -7px; }
   .music-track-play { gap: 8px; padding-left: 0; }.music-track-number { display: none; }.music-track-play img { width: 40px; height: 40px; }
   .music-track-copy strong { font-size: 13px; }.listening-empty { padding: 20px; }.listening-section h2 { font-size: 22px; }
 }
+
+.player-start-page { max-width: 900px; padding: 28px; }
+.player-start-page > h1 { color: var(--ui-text); font-size: clamp(30px,4vw,44px); font-weight: 650; letter-spacing: -1px; margin-bottom: 12px; }
+.player-start-intro { font-size: 14px; color: var(--ui-muted); line-height: 1.8; margin-bottom: 26px; }
+.personal-resume { padding: 26px; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 16px; margin-bottom: 28px; }
+.personal-resume h2 { font-size: clamp(24px,3vw,30px); font-weight: 650; color: var(--ui-text); letter-spacing: -.7px; margin: 8px 0 20px; }
+.personal-resume-track { font-size: 17px; color: var(--ui-text); font-weight: 500; overflow-wrap: anywhere; line-height: 1.6; }
+.personal-resume-meta { font-size: 13px; color: var(--ui-muted); line-height: 1.8; margin: 6px 0 20px; overflow-wrap: anywhere; }
+.personal-resume-note { font-size: 12px; color: var(--ui-muted); line-height: 1.8; margin-top: 20px; max-width: 540px; }
+@media(max-width:760px) { .player-start-page { padding: 20px 16px; }.personal-resume { padding: 20px; }.personal-resume-track { font-size: 15px; }.personal-resume .listening-play { max-width: 100%; } }

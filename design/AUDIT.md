@@ -36,3 +36,6 @@ La guía conserva su archivo y sus permisos. No se crearon planes, cuentas ni bi
 - Tipos, lint, compilación de producción y comprobación de tokens aprobados.
 - Axe sin infracciones en los recorridos comprobados; no constituye certificación integral de accesibilidad.
 - Revisión visual manual de Mi escucha con datos locales y de Géneros con recuperación por catálogo sin configurar.
+
+
+La guía ahora incluye [dos pantallas de continuidad y tres estados](CONTINUITY.md). Su alcance y los tres ajustes de altura pendientes por el límite de Figma están documentados; no se consideran una especificación completa de toda la app.

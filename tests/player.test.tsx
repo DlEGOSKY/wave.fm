@@ -167,3 +167,14 @@ describe('YouTube lifecycle and real commands', () => {
     expect(context.state.isLoading).toBe(false)
   })
 })
+
+it('restores a personal selection at its confirmed position through the YouTube SDK', async () => {
+  render(<Harness />)
+  act(() => context.playSelection([a, b], b.id, 42))
+  await sdkReady()
+  expect(fake.loadVideoById).toHaveBeenCalledWith({ videoId: b.id, startSeconds: 42 })
+  expect(context.state.activeWave).toBeNull()
+  expect(context.state.isPlaying).toBe(false)
+  event(1)
+  expect(context.state.isPlaying).toBe(true)
+})
