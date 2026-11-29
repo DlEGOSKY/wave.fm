@@ -165,3 +165,11 @@ La verificación pública comprobó las seis selecciones editoriales completas, 
 Supabase `wave-fm` ya tiene aplicada la migración, RLS y el retorno a `https://wave-fm-five.vercel.app/biblioteca`. Las dos variables públicas están guardadas en Production de Vercel. La republicación del 29 de noviembre terminó correctamente y la biblioteca pública muestra el acceso por correo. El acceso y la sincronización con una cuenta real siguen pendientes de comprobar. El proyecto usa el remitente de pruebas de Supabase; antes de admitir usuarios externos necesita SMTP propio.
 
 La disponibilidad, anuncios, restricciones regionales y reproducción en segundo plano dependen de YouTube y del navegador. No se extrae audio ni se promete reproducción offline. Los resultados y límites de la verificación están en [docs/ENTREGA.md](docs/ENTREGA.md).
+
+## Descubrimiento y copias locales
+
+Inicio muestra hasta tres recomendaciones cuando hay waves guardadas o favoritos compatibles con las selecciones editoriales. Cada tarjeta explica el motivo: videos en común, momento o energía. Se excluyen las waves ya guardadas; el cálculo se hace en el navegador y no envía favoritos al servidor.
+
+Explorar encuentra waves por nombre, descripción corta o ambiente, incluso si la búsqueda de videos no está configurada. El buscador global permite flechas, Enter y Escape. Reproducir un resultado crea una selección personal con el conjunto de resultados, sin atribuirlo a una wave anterior. Las consultas canceladas no pueden reemplazar resultados nuevos; los fallos tienen un botón para reintentar.
+
+En Biblioteca → Colecciones → Copia de seguridad y traslado puedes exportar e importar un JSON con colecciones activas y archivadas. La copia contiene nombres, portadas y metadatos de los videos en su orden; no contiene audio, favoritos, historial ni credenciales. El archivo se procesa en el navegador, admite hasta 2 MB y exige una versión y estructura válidas. La importación requiere revisar y confirmar, asigna nuevas identidades y resuelve nombres repetidos con «(copia)». Conserva todas las colecciones actuales y rechaza la operación completa si supera las 20 colecciones. No sustituye la sincronización entre cuentas; permite trasladar manualmente las colecciones a otro navegador.

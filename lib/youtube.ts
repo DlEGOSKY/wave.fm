@@ -7,7 +7,7 @@ const BASE = 'https://www.googleapis.com/youtube/v3'
 
 export async function youtubeRequest<T>(resource: string, params: Record<string, string>): Promise<T> {
   const key = process.env.YOUTUBE_API_KEY
-  if (!key) throw new ApiError('NOT_CONFIGURED', 'El servidor necesita configurar YOUTUBE_API_KEY para cargar música.', 503)
+  if (!key) throw new ApiError('NOT_CONFIGURED', 'El catálogo de búsqueda no está disponible ahora. Puedes escuchar las selecciones editoriales o usar un enlace de YouTube.', 503)
   const query = new URLSearchParams({ ...params, key })
   try {
     const response = await fetch(`${BASE}/${resource}?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
@@ -18,7 +18,7 @@ export async function youtubeRequest<T>(resource: string, params: Record<string,
         throw new ApiError('QUOTA_EXCEEDED', 'La cuota de YouTube está agotada. Vuelve a intentarlo más tarde.', 429)
       }
       if ([400, 401, 403].includes(response.status)) {
-        throw new ApiError('PROVIDER_CONFIGURATION', 'YouTube rechazó la configuración del servidor. Revisa la clave, las restricciones y la API habilitada.', 503)
+        throw new ApiError('PROVIDER_CONFIGURATION', 'No pudimos acceder al catálogo de YouTube. Puedes escuchar las selecciones editoriales o intentarlo más tarde.', 503)
       }
       throw new ApiError('PROVIDER_ERROR', 'YouTube no está disponible. Inténtalo de nuevo.', 502)
     }

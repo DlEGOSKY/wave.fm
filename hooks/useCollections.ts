@@ -3,9 +3,16 @@ import { useCallback } from 'react'
 import { isTrack, readList, useLocalList, writeList } from '@/lib/local-store'
 import { COLLECTIONS_KEY, CollectionResult, isCollection, MAX_COLLECTIONS, MAX_COLLECTION_TRACKS, TrackCollection } from '@/lib/collections'
 import { Track } from '@/types/wave'
+import { copyImportedCollections } from '@/lib/collection-backup'
 
 export function useCollections() {
   const [records] = useLocalList(COLLECTIONS_KEY, isCollection)
+  const importCollections = useCallback((incoming: TrackCollection[]): CollectionResult => {
+    try {
+      const next = copyImportedCollections(readList(COLLECTIONS_KEY, isCollection), incoming)
+      return { ok: true, id: next[0].id, persisted: writeList(COLLECTIONS_KEY, next) }
+    } catch (error) { return { ok: false, message: error instanceof Error ? error.message : 'No se pudo importar la copia.' } }
+  }, [])
   const create = useCallback((name: string, artworkId: string, tracks: Track[] = []): CollectionResult => {
     const current = readList(COLLECTIONS_KEY, isCollection)
     if (current.length >= MAX_COLLECTIONS) return { ok: false, message: 'Puedes guardar hasta 20 colecciones, incluidas las archivadas.' }
@@ -46,5 +53,5 @@ export function useCollections() {
     tracks.splice(to, 0, tracks.splice(from, 1)[0])
     return { ...record, tracks }
   }), [change])
-  return { collections: records.filter(item => !item.archived), archived: records.filter(item => item.archived), create, rename, archive, addTracks, removeTrack, moveTrack }
+  return { collections: records.filter(item => !item.archived), archived: records.filter(item => item.archived), create, rename, archive, addTracks, removeTrack, moveTrack, importCollections }
 }
