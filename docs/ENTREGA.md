@@ -242,3 +242,13 @@ Se respetan los límites existentes (20 colecciones con archivadas y 100 videos 
 La lógica aprueba 134 pruebas en 22 archivos; tipos, lint, tokens y build aprobados. Se añadieron ocho casos de navegador a los 96 existentes, con axe y tamaños 320/390 px, Chromium y WebKit. El alcance de la revisión manual con YouTube, los límites y el estado de Figma están en [design/COLLECTION-PICKER.md](../design/COLLECTION-PICKER.md).
 
 Se volvió a intentar el ajuste de los tres botones de Figma y el servicio mantuvo el bloqueo por cuota Starter. Los nodos pendientes no se consideran corregidos.
+
+## Búsqueda y organización de Biblioteca — 29 de noviembre de 2026
+
+Favoritos e Historial reciben filas y controles coherentes con la paleta común. La búsqueda local admite palabras distribuidas entre título y canal sin depender de tildes o mayúsculas. Favoritos se ordena por guardado, título o canal, sin modificar los registros; reproducir usa exactamente el filtro y el orden mostrados. El historial conserva eventos repetidos, ofrece orden cronológico y búsqueda por wave, muestra fechas completas y mantiene cada reproducción como selección personal de un video.
+
+Ambas listas permiten guardar videos en colecciones. Se incorporan vacíos claros, retorno de foco al borrar búsquedas o quitar favoritos, selectores nativos y confirmación que explicita el alcance de limpiar todos los favoritos aunque haya un filtro. Las fechas inválidas y las waves antiguas no disponibles tienen mensajes explícitos.
+
+Validación: 139 pruebas en 23 archivos y 116 casos de navegador, con los 12 recorridos nuevos en Chromium, WebKit y 320/390 px; tipos, lint, tokens y compilación comprobados. El alcance local y los criterios están en [design/LIBRARY.md](../design/LIBRARY.md). Sin dependencias ni servicios nuevos.
+
+El reintento de Figma siguió bloqueado por la cuota Starter. Los tres ajustes de botones siguen pendientes.

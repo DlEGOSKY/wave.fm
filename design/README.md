@@ -23,3 +23,5 @@ La comprobación automática compara CSS y tokens versionados. Los cambios futur
 Las [pantallas de continuidad](CONTINUITY.md) añaden recuperación de selección en escritorio y móvil y tres estados de reproducción, con contenido ficticio. El documento identifica tres ajustes de botones pendientes en Figma por el límite de herramientas del plan Starter.
 
 El [selector directo de colecciones](COLLECTION-PICKER.md) documenta el nuevo recorrido, sus límites locales y su verificación. Conserva la paleta y las seis portadas; su pantalla equivalente todavía no se ha creado en Figma.
+
+La [búsqueda y organización de Biblioteca](LIBRARY.md) documenta favoritos, historial, colas filtradas, teclado y verificación.

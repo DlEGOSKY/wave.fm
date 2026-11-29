@@ -5,7 +5,7 @@ import { useFavoritos } from '@/hooks/useFavoritos'
 import { HeartIcon, PlayIcon } from '@/components/ui/MusicIcons'
 import AddToCollectionButton from '@/components/ui/AddToCollectionButton'
 
-export default function TrackList({ tracks, onPlay, currentId }: { tracks: Track[]; onPlay: (id: string) => void; currentId?: string }) {
+export default function TrackList({ tracks, onPlay, currentId, onFavoriteToggle }: { tracks: Track[]; onPlay: (id: string) => void; currentId?: string; onFavoriteToggle?: (track: Track, button: HTMLButtonElement) => void }) {
   const { favoritos, toggleFavorito } = useFavoritos()
   return <ol className="music-track-list">{tracks.map((track, index) => {
     const favorite = favoritos.some(item => item.id === track.id)
@@ -16,7 +16,7 @@ export default function TrackList({ tracks, onPlay, currentId }: { tracks: Track
         <span className="music-track-copy"><strong>{track.title}</strong><small>{track.channel}</small></span>
         <PlayIcon />
       </button>
-      <button className="music-track-favorite" aria-label={(favorite ? 'Quitar de' : 'Añadir a') + ' favoritos ' + track.title} aria-pressed={favorite} onClick={() => toggleFavorito(track)}><HeartIcon filled={favorite} /></button>
+      <button className="music-track-favorite" aria-label={(favorite ? 'Quitar de' : 'Añadir a') + ' favoritos ' + track.title} aria-pressed={favorite} onClick={event => onFavoriteToggle ? onFavoriteToggle(track, event.currentTarget) : toggleFavorito(track)}><HeartIcon filled={favorite} /></button>
       <AddToCollectionButton track={track} />
     </li>
   })}</ol>
