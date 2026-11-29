@@ -18,7 +18,7 @@ interface BotonFavoritoProps {
 export default function BotonFavorito({
   track,
   size = 'md',
-  primaryColor = '#7C3AED',
+  primaryColor = 'var(--ui-accent)',
 }: BotonFavoritoProps) {
   const { esFavorito, toggleFavorito } = useFavoritos()
   const { showToast } = useToast()
@@ -36,8 +36,9 @@ export default function BotonFavorito({
       whileTap={{ scale: 0.85 }}
       whileHover={{ scale: 1.1 }}
       aria-label={activo ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+      aria-pressed={activo}
       className="flex items-center justify-center transition-opacity"
-      style={{ opacity: activo ? 1 : 0.4 }}
+      style={{ color: activo ? primaryColor : 'var(--ui-muted)' }}
     >
       <AnimatePresence mode="wait">
         <motion.svg

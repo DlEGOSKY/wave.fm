@@ -11,6 +11,7 @@ import { useMediaSession } from '@/hooks/useMediaSession'
 import { ToastProvider } from '@/components/ui/ToastSystem'
 import { useWaveQueue } from '@/hooks/useWaveQueue'
 import { applyWaveColors } from '@/lib/utils'
+import { PERSONAL_SELECTION_VIEW } from '@/lib/waves'
 import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
 import { useCheckpointRecorder } from '@/hooks/useWaveCheckpoints'
@@ -92,7 +93,7 @@ function VideoDock() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { state } = usePlayer()
-  useEffect(() => { if (state.activeWave) applyWaveColors(state.activeWave.color) }, [state.activeWave])
+  useEffect(() => { applyWaveColors(state.activeWave?.color ?? PERSONAL_SELECTION_VIEW.color) }, [state.activeWave])
   return <MotionConfig reducedMotion="user"><ToastProvider>
     <div className="app-shell">
       <AudioEngine />

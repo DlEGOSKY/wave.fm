@@ -75,10 +75,10 @@ interface PlayerControlsProps {
 
 export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
   const { state, togglePlay, nextTrack, prevTrack, toggleShuffle, toggleRepeat } = usePlayer()
-  const { isPlaying, currentTrack, activeWave, isShuffle, repeatMode } = state
+  const { isPlaying, currentTrack, isShuffle, repeatMode } = state
 
   const btnSize = size === 'lg' ? 64 : size === 'md' ? 48 : 36
-  const primary = activeWave?.color.primary ?? '#7C3AED'
+  const primary = 'var(--ui-accent)'
 
   return (
     <div className="flex flex-col items-center gap-4 w-full">
@@ -88,7 +88,7 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
           onClick={prevTrack}
           disabled={!currentTrack}
           className="disabled:opacity-20 disabled:cursor-not-allowed"
-          style={{ color: primary, opacity: currentTrack ? 0.6 : 0.2 }}
+          style={{ color: 'var(--ui-text)', opacity: currentTrack ? 1 : 0.3 }}
           whileHover={{ opacity: 1 }}
           whileTap={{ scale: 0.9 }}
           aria-label="Track anterior"
@@ -99,11 +99,12 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
         <motion.button
           onClick={togglePlay}
           disabled={!currentTrack}
-          className="flex items-center justify-center rounded-full text-white disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center justify-center rounded-full disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
             width: btnSize, height: btnSize,
             backgroundColor: primary,
-            boxShadow: `0 4px 24px ${primary}50`,
+            color: 'var(--ui-onAccent)',
+            boxShadow: '0 4px 24px #0003',
           }}
           whileTap={{ scale: 0.93 }}
           whileHover={{ scale: 1.05 }}
@@ -126,7 +127,7 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
           onClick={nextTrack}
           disabled={!currentTrack}
           className="disabled:opacity-20 disabled:cursor-not-allowed"
-          style={{ color: primary, opacity: currentTrack ? 0.6 : 0.2 }}
+          style={{ color: 'var(--ui-text)', opacity: currentTrack ? 1 : 0.3 }}
           whileHover={{ opacity: 1 }}
           whileTap={{ scale: 0.9 }}
           aria-label="Siguiente track"
@@ -143,8 +144,8 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
           whileTap={{ scale: 0.9 }}
           className="relative flex items-center justify-center transition-opacity"
           style={{
-            color: isShuffle ? primary : primary,
-            opacity: isShuffle ? 1 : 0.35,
+            color: isShuffle ? primary : 'var(--ui-muted)',
+            opacity: 1,
           }}
           aria-pressed={isShuffle}
           aria-label={isShuffle ? 'Desactivar shuffle' : 'Activar shuffle'}
@@ -165,8 +166,8 @@ export default function PlayerControls({ size = 'lg' }: PlayerControlsProps) {
           whileTap={{ scale: 0.9 }}
           className="relative flex items-center justify-center transition-opacity"
           style={{
-            color: repeatMode !== 'none' ? primary : primary,
-            opacity: repeatMode !== 'none' ? 1 : 0.35,
+            color: repeatMode !== 'none' ? primary : 'var(--ui-muted)',
+            opacity: 1,
           }}
           aria-pressed={repeatMode !== 'none'}
           aria-label={

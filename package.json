@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:deployment": "node scripts/check-deployment.mjs",
-    "qa:preview": "node tests/preview-server.mjs"
+    "qa:preview": "node tests/preview-server.mjs",
+    "check:design": "node scripts/design-tokens.mjs --check"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

@@ -49,6 +49,6 @@ export default function MiniPlayer() {
     </Link>
     <div className="mini-controls"><button onClick={prevTrack} aria-label="Anterior"><IconPrev /></button><button onClick={togglePlay} aria-label={isPlaying ? 'Pausar' : 'Reproducir'} className="mini-play">{isPlaying ? <IconPause /> : <IconPlay />}</button><button onClick={nextTrack} aria-label="Siguiente"><IconNext /></button></div>
     <span className="mini-time">{formatTime(currentTime)} / {duration ? formatTime(duration) : '—:—'}</span>
-    <BotonFavorito track={track} size="sm" primaryColor={activeWave?.color.secondary ?? '#C4B5FD'} />
+    <BotonFavorito track={track} size="sm" primaryColor={activeWave?.color.secondary ?? 'var(--ui-accent)'} />
   </div>
 }

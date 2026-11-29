@@ -13,3 +13,8 @@ node scripts/export-wave-art.mjs
 ```
 
 El script usa React, React DOM y TypeScript ya presentes en el proyecto. Los SVG exportados conservan el grano decorativo de la web; en Figma se omitió ese patrón para preservar formas vectoriales nativas. Las ilustraciones identifican las waves y no son portadas oficiales de los videos de YouTube.
+
+
+La revisión del 29 de noviembre se registra en [AUDIT.md](AUDIT.md), con hallazgos, correcciones, alcance y pendientes. Los seis colores base de Figma se conservan en [tokens.json](tokens.json); las extensiones están separadas. Ejecuta `npm run check:design` para verificar la hoja generada, o `node scripts/design-tokens.mjs` para regenerarla después de un cambio. CI incluye la comprobación junto con las pruebas de contraste y los recorridos de interfaz.
+
+La comprobación automática compara CSS y tokens versionados. Los cambios futuros en el archivo de Figma requieren una nueva revisión explícita de sus valores y principios.
