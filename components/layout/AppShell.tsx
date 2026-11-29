@@ -16,6 +16,7 @@ import MiniPlayer from './MiniPlayer'
 import TopbarSearch from './TopbarSearch'
 import { useCheckpointRecorder } from '@/hooks/useWaveCheckpoints'
 import { usePersonalSessionRecorder } from '@/hooks/usePersonalSession'
+import { CollectionPickerProvider } from '@/context/CollectionPickerContext'
 function IconGrid() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -96,7 +97,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { state } = usePlayer()
   useEffect(() => { applyWaveColors(state.activeWave?.color ?? PERSONAL_SELECTION_VIEW.color) }, [state.activeWave])
-  return <MotionConfig reducedMotion="user"><ToastProvider>
+  return <MotionConfig reducedMotion="user"><ToastProvider><CollectionPickerProvider>
     <div className="app-shell">
       <AudioEngine />
       <a href="#main-content" className="skip-link">Ir al contenido</a>
@@ -117,5 +118,5 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {state.currentTrack && !pathname.startsWith('/wave/') && pathname !== '/reproductor' && <MiniPlayer />}
       </div>
     </div>
-  </ToastProvider></MotionConfig>
+  </CollectionPickerProvider></ToastProvider></MotionConfig>
 }

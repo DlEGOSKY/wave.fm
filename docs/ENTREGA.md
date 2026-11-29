@@ -232,3 +232,13 @@ Validación: 129 pruebas en 21 archivos, tipos, lint y build aprobados; 96 casos
 La revisión local reprodujo un video desde su enlace, confirmó el elemento de video en marcha, pausó y recargó. El reproductor mostró el punto guardado y permaneció sin iframe hasta pulsar Retomar. Los límites de almacenamiento, cierre abrupto y disponibilidad de YouTube se describen en [design/CONTINUITY.md](../design/CONTINUITY.md).
 
 En Figma se añadieron dos vistas editables y tres estados con datos enteramente ficticios. El frame 10:521 contiene 64 textos y 40 instancias, sin imágenes rasterizadas de la interfaz. La revisión automática rechazó la captura con estado local; no se incorporó y se retiró todo el código temporal. El límite de herramientas de Starter impidió tres ajustes finales de altura de botones en el archivo de diseño; se documentaron los nodos y la corrección pendiente. La app conserva controles de 44 px comprobados. No se contrató un plan ni se expusieron datos de escucha al diseño.
+
+## Guardado directo en colecciones — 29 de noviembre de 2026
+
+El reproductor y las filas compartidas de Explorar, Géneros y favoritos recientes permiten guardar un video en una colección existente o crear una colección con ese video. El panel conserva la reproducción y la cola, utiliza las seis portadas originales y mantiene controles de 44 px. Incluye foco contenido, fondo inerte, Escape, retorno al botón de origen y desplazamiento interno en móvil.
+
+Se respetan los límites existentes (20 colecciones con archivadas y 100 videos por colección), no se duplican videos y los destinos archivados no se ofrecen. Los fallos de escritura muestran que el cambio solo queda en la pestaña. El almacenamiento sigue siendo local y la exportación permanece en Biblioteca. No se añadieron dependencias ni servicios.
+
+La lógica aprueba 134 pruebas en 22 archivos; tipos, lint, tokens y build aprobados. Se añadieron ocho casos de navegador a los 96 existentes, con axe y tamaños 320/390 px, Chromium y WebKit. El alcance de la revisión manual con YouTube, los límites y el estado de Figma están en [design/COLLECTION-PICKER.md](../design/COLLECTION-PICKER.md).
+
+Se volvió a intentar el ajuste de los tres botones de Figma y el servicio mantuvo el bloqueo por cuota Starter. Los nodos pendientes no se consideran corregidos.
