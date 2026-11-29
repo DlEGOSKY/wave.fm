@@ -5,6 +5,17 @@ const a = { id: 'aaaaaaaaaaa', title: 'A', channel: 'Artist', duration: 100, thu
 const b = { ...a, id: 'bbbbbbbbbbb' }
 const started = () => reduce(empty, { type: 'PLAY_WAVE', payload: { wave: WAVES[0], queue: [a, b, a] } })
 describe('queue invariants', () => {
+  it('starts a personal collection atomically without inheriting a wave or its queue', () => {
+    const c = { ...a, id: 'ccccccccccc', title: 'C' }
+    const state = reduce(started(), { type: 'PLAY_SELECTION', payload: { queue: [b, c, b], trackId: c.id } })
+    expect(state.queue).toEqual([b, c])
+    expect(state.currentTrack).toBe(c)
+    expect(state.currentIndex).toBe(1)
+    expect(state.activeWave).toBeNull()
+    expect(state.isShuffle).toBe(false)
+    expect(state.playbackRequested).toBe(true)
+    expect(reduce(state, { type: 'PLAY_SELECTION', payload: { queue: [] } })).toBe(state)
+  })
   it('moves a queued track while preserving playback and updating the next track', () => {
     const c = { ...a, id: 'ccccccccccc', title: 'C' }
     const playing = { ...reduce(empty, { type: 'PLAY_WAVE', payload: { wave: WAVES[0], queue: [a, b, c] } }), isPlaying: true, currentTime: 42, duration: 100 }

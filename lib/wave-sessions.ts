@@ -11,15 +11,15 @@ export interface EditorialWave {
   videos: EditorialVideo[]
 }
 const instrumental = (...ids: string[]): EditorialVideo[] => ids.map(id => ({ id, instrumental: true }))
-// Deliberate public video selections, checked against YouTube oEmbed on 2026-11-28.
+// Deliberate public video selections, checked against YouTube oEmbed on 2026-11-29.
 // These IDs grant no audio/download rights. Playback always uses the visible YouTube player.
 export const EDITORIAL_WAVES: EditorialWave[] = [
-  { id: 'night-drive', moment: 'night', description: 'Sintetizadores cálidos, luces lejanas y un recorrido que baja las revoluciones.', texture: 'Synthwave · electrónica · jazz espacial', videos: instrumental('8GW6sLrK40k', '_Ci0Kgdpgsw', 'DUzQadS3aJ0') },
-  { id: 'focus-deep', moment: 'focus', description: 'Beats discretos y melodías sin voces para acompañar una sola tarea.', texture: 'Lo-fi · piano · beats instrumentales', videos: instrumental('hebk7pJ4xhE', 'Djz-AXDO27Q', 'GvvB6bZM0vY') },
-  { id: 'chill-wave', moment: 'calm', description: 'Una pausa suave entre texturas de agua, beats lentos y una selección larga para descansar.', texture: 'Chillhop · ambient · tempo suave', videos: instrumental('GvvB6bZM0vY', 'Djz-AXDO27Q', 'OfJtRuEhHmE') },
-  { id: 'jazz-cafe', moment: 'calm', description: 'Una mesa junto a la ventana: jazz, grooves suaves y tres sesiones para quedarse un rato.', texture: 'Jazzhop · café · sesiones largas', videos: instrumental('QyGbnE-RHKA', 'Liv0MXUPiqo', 'DUzQadS3aJ0') },
-  { id: 'good-vibes', moment: 'energy', description: 'Melodías luminosas y electrónica con impulso. Elige si hoy te acompañan las voces.', texture: 'Electronic pop · house melódico', videos: [{ id: 'K4DyBUG242c', instrumental: false }, { id: '3nQNiWdeH2Q', instrumental: false }, ...instrumental('TW9d8vYrVFQ')] },
-  { id: 'gym-mode', moment: 'energy', description: 'Un arranque enérgico, bajos marcados y electrónica instrumental para entrar en movimiento.', texture: 'Progressive house · glitch hop · drumstep', videos: instrumental('TW9d8vYrVFQ', 'J2X5mJ3HDYE', 'jK2aIUmmdP4') },
+  { id: 'night-drive', moment: 'night', description: 'Sintetizadores cálidos, luces lejanas y un recorrido que baja las revoluciones.', texture: 'Synthwave · electrónica · jazz espacial', videos: instrumental('8GW6sLrK40k', '_Ci0Kgdpgsw', 'DUzQadS3aJ0', 'p_wcC1l1cLk', 'GWYkh1IX4PE', 'yi2B0PFj-OQ') },
+  { id: 'focus-deep', moment: 'focus', description: 'Beats discretos y melodías sin voces para acompañar una sola tarea.', texture: 'Lo-fi · piano · beats instrumentales', videos: instrumental('hebk7pJ4xhE', 'Djz-AXDO27Q', 'GvvB6bZM0vY', 'gwDoRPcPxtc', 'YrcyW38bUVI', 'pof6SbQwgMs') },
+  { id: 'chill-wave', moment: 'calm', description: 'Una pausa suave entre texturas de agua, beats lentos y una selección larga para descansar.', texture: 'Chillhop · ambient · tempo suave', videos: instrumental('GvvB6bZM0vY', 'Djz-AXDO27Q', 'OfJtRuEhHmE', 'YrcyW38bUVI', 'pof6SbQwgMs', 'gwDoRPcPxtc') },
+  { id: 'jazz-cafe', moment: 'calm', description: 'Una mesa junto a la ventana: jazz, grooves suaves y sesiones para quedarse un rato.', texture: 'Jazzhop · café · sesiones largas', videos: instrumental('QyGbnE-RHKA', 'Liv0MXUPiqo', 'DUzQadS3aJ0', 'pof6SbQwgMs', 'gwDoRPcPxtc', 'YrcyW38bUVI') },
+  { id: 'good-vibes', moment: 'energy', description: 'Melodías luminosas y electrónica con impulso. Elige si hoy te acompañan las voces.', texture: 'Electronic pop · house melódico', videos: [{ id: 'K4DyBUG242c', instrumental: false }, { id: '3nQNiWdeH2Q', instrumental: false }, ...instrumental('TW9d8vYrVFQ', 'x_OwcYTNbHs', 'n4tK7LYFxI0', 'p7nIEJ1vpFM')] },
+  { id: 'gym-mode', moment: 'energy', description: 'Un arranque enérgico, bajos marcados y electrónica instrumental para entrar en movimiento.', texture: 'Progressive house · glitch hop · drumstep', videos: instrumental('TW9d8vYrVFQ', 'J2X5mJ3HDYE', 'jK2aIUmmdP4', 'p7ZsBPK656s', 'n4tK7LYFxI0', 'x_OwcYTNbHs') },
 ]
 export const getEditorialWave = (id: string) => EDITORIAL_WAVES.find(wave => wave.id === id)
 export function parseSessionOptions(params: Pick<URLSearchParams, 'get'>): SessionOptions {

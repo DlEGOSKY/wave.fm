@@ -13,6 +13,7 @@ interface PlayerContextValue {
   dispatch: React.Dispatch<PlayerAction>
   playWave: (wave: Wave, queue: Track[], checkpoint?: { trackId: string; seconds: number }) => void
   playTrack: (track: Track, wave?: Wave) => void
+  playSelection: (tracks: Track[], trackId?: string) => void
   togglePlay: () => void
   resume: () => void
   pause: () => void
@@ -39,6 +40,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (wave) dispatch({ type: 'PLAY_WAVE', payload: { wave, queue: [track] } })
     else dispatch({ type: 'SET_TRACK', payload: track })
   }, [])
+  const playSelection = useCallback((queue: Track[], trackId?: string) => dispatch({ type: 'PLAY_SELECTION', payload: { queue, trackId } }), [])
   const resume = useCallback(() => {
     dispatch({ type: 'REQUEST_PLAY', payload: true })
     commands.current?.play() // Keep the real user activation gesture.
@@ -64,7 +66,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const seekTo = useCallback((seconds: number) => {
     if (Number.isFinite(seconds)) commands.current?.seek(Math.max(0, seconds))
   }, [])
-  return <PlayerContext.Provider value={{ state, dispatch, playWave, playTrack, togglePlay,
+  return <PlayerContext.Provider value={{ state, dispatch, playWave, playTrack, playSelection, togglePlay,
     resume, pause, retry, nextTrack, prevTrack, setVolume, setMuted, seekTo, registerCommands,
     toggleShuffle, toggleRepeat }}>{children}</PlayerContext.Provider>
 }

@@ -54,11 +54,21 @@ La duración se obtiene del reproductor cuando está listo. Los enlaces se puede
 - Cada una de las seis waves tiene una ilustración vectorial original, compartida entre Inicio, la ficha, la biblioteca y el reproductor. No se presenta como portada oficial de sus videos.
 - En **Cola**, las flechas cambian el orden de los videos durante la sesión, conservando el video activo y el segundo de escucha. El orden manual desactiva shuffle y se usa como base al volver a activarlo. No modifica la selección editorial guardada ni persiste tras recargar. Los controles son accesibles con teclado; Escape cierra el panel y devuelve el foco al botón que lo abrió.
 - Inicio destaca Night Drive, Focus Deep, Chill Wave, Jazz Cafe, Good Vibes y Gym Mode. Los IDs y perfiles se mantienen en `lib/wave-sessions.ts`; los títulos y canales proceden de YouTube, con caché de 30 minutos.
-- Cada wave tiene tres videos seleccionados; algunos son sesiones largas. El filtro instrumental puede reducir esa selección. La cola es finita y no se amplía mediante búsquedas automáticas.
+- Cada wave tiene seis videos seleccionados; algunos son sesiones largas. Las seis waves comparten parte del repertorio: hay 24 videos distintos entre sus 36 entradas. El filtro instrumental puede reducir esa selección. La cola es finita y no se amplía mediante búsquedas automáticas.
 - **Punto de partida** rota la selección; **Sin voces** filtra los videos marcados como instrumentales. No procesa ni separa el audio. Los ajustes compartidos se codifican en `vocals` y `entry` dentro de la URL; no contienen historial ni información de cuenta.
 - Guarda una wave con nombre propio desde su ficha. La biblioteca conserva nombres y ajustes; al eliminar se guarda una marca de borrado para evitar que un dispositivo antiguo la restaure al sincronizar.
 - Los checkpoints solo se crean tras reproducción confirmada y se actualizan cada cinco segundos, al pausar o salir de la página. **Retomar** envía el video y `startSeconds` al reproductor real. Si ese video ya no está en la selección, empieza desde el primer video disponible sin aplicar el tiempo a otra canción.
 - Compartir desde una vista local genera un enlace local. Para abrirlo desde otros dispositivos hace falta una URL publicada.
+
+## Colecciones personales
+
+En **Biblioteca → Colecciones** puedes crear una selección con nombre y una de las seis portadas originales, añadir favoritos, guardar su orden y reproducirla completa o desde un video concreto. Los videos se conservan en la colección aunque después los quites de favoritos. **Archivar** oculta una colección sin borrar su contenido; puedes restaurarla desde **Archivadas** incluso tras recargar.
+
+Desde **Cola → Guardar como colección** puedes conservar el recorrido completo en su orden actual, sin marcar cada video como favorito. Guardar no interrumpe la reproducción. Al abrir una colección se crea una cola personal y se elimina la asociación con la wave anterior, para no atribuirle escuchas ni checkpoints ajenos.
+
+Las colecciones se guardan únicamente en este navegador, hasta 20 colecciones incluidas las archivadas y 100 videos por colección. El guardado informa si el navegador solo permite conservar los cambios en la pestaña. Supabase continúa sincronizando exclusivamente nombres y ajustes de waves guardadas; no sube colecciones, favoritos, historial ni puntos de escucha.
+
+La [guía de diseño en Figma](https://www.figma.com/design/7OvnDxPlPrDmQG79M5wmNc?node-id=2-83) y los SVG exportables están documentados en [design/README.md](design/README.md).
 
 ## Sincronización opcional con Supabase
 
