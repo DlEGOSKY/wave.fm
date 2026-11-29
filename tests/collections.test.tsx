@@ -88,3 +88,21 @@ it('preserves existing collections when storage fails and reports temporary pers
   expect(result).toMatchObject({ ok: true, persisted: false })
   expect(library.collections[0].tracks).toEqual([a])
 })
+
+it('imports copies atomically using fresh storage and reports quota failure', () => {
+  render(<Probe />)
+  const id = create()
+  const incoming = { ...library.collections[0], tracks: [b, a], archived: true }
+  act(() => { library.rename(id, 'Nombre actualizado', 'focus-deep') })
+  let result: ReturnType<typeof library.importCollections> | undefined
+  act(() => { result = library.importCollections([incoming]) })
+  expect(result).toMatchObject({ ok: true, persisted: true })
+  expect(library.collections[0]).toMatchObject({ id, name: 'Nombre actualizado' })
+  expect(library.archived[0]).toMatchObject({ name: 'Mi colección', tracks: [b, a] })
+  expect(library.archived[0].id).not.toBe(id)
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota') })
+  act(() => { result = library.importCollections([incoming]) })
+  expect(result).toMatchObject({ ok: true, persisted: false })
+  expect(library.collections[0].name).toBe('Nombre actualizado')
+  expect(library.archived.map(item => item.name)).toContain('Mi colección (copia)')
+})

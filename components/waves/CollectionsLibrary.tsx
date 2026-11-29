@@ -1,4 +1,5 @@
 'use client'
+import CollectionBackup from './CollectionBackup'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCollections } from '@/hooks/useCollections'
@@ -61,6 +62,7 @@ export default function CollectionsLibrary() {
     <div className="section-heading"><div><p className="eyebrow">HECHO POR TI</p><h2 id="collections-title">Tus colecciones</h2></div><span>En este dispositivo</span></div>
     <p className="collection-intro">Reúne tus favoritos y dales un recorrido propio. Las colecciones se guardan en este navegador y conservan los videos aunque los quites de favoritos.</p>
     <p className="collection-message" role="status">{message}</p>
+    <CollectionBackup collections={[...library.collections, ...library.archived]} onImport={library.importCollections} report={report} />
     {selected ? <section ref={editorRef} className="collection-editor" aria-label={`Colección ${selected.name}`}>
       <button className="quiet-button" onClick={() => { setSelectedId(null); setEditing(false); setMessage('') }}>← Todas mis colecciones</button>
       <div className="collection-detail-heading"><div className="collection-detail-art"><WaveArtwork wave={getWaveById(selected.artworkId)!} /></div><div><p className="eyebrow">TU SELECCIÓN · {selected.tracks.length} VIDEOS</p><h3>{selected.name}</h3><div className="studio-actions"><button className="action-button" disabled={!selected.tracks.length} onClick={() => play(selected)}>Escuchar colección</button><button className="quiet-button" onClick={() => setEditing(value => !value)}>Editar colección</button><button className="quiet-button" onClick={() => { if (report(library.archive(selected.id, true), 'Colección archivada. Puedes restaurarla más abajo.')) { setSelectedId(null); setEditing(false) } }}>Archivar colección</button></div></div></div>
