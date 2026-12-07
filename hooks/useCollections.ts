@@ -1,7 +1,7 @@
 'use client'
 import { useCallback } from 'react'
 import { isTrack, readList, useLocalList, writeList } from '@/lib/local-store'
-import { COLLECTIONS_KEY, CollectionResult, isCollection, MAX_COLLECTIONS, MAX_COLLECTION_TRACKS, TrackCollection } from '@/lib/collections'
+import { COLLECTIONS_KEY, CollectionResult, isCollection, MAX_COLLECTIONS, MAX_COLLECTION_TRACKS, TrackCollection, RemovedCollectionTrack, RemoveCollectionResult } from '@/lib/collections'
 import { Track } from '@/types/wave'
 import { copyImportedCollections } from '@/lib/collection-backup'
 
@@ -44,7 +44,29 @@ export function useCollections() {
     if (combined.length > MAX_COLLECTION_TRACKS) return 'Una colección admite hasta 100 videos. Quita alguno antes de añadir más.'
     return { ...record, tracks: combined }
   }), [change])
-  const removeTrack = useCallback((id: string, trackId: string) => change(id, record => ({ ...record, tracks: record.tracks.filter(track => track.id !== trackId) })), [change])
+  const removeTrack = useCallback((id: string, trackId: string): RemoveCollectionResult => {
+    let undo: RemovedCollectionTrack | undefined
+    const result = change(id, record => {
+      if (record.archived) return 'Restaura la colección antes de quitar videos.'
+      const index = record.tracks.findIndex(track => track.id === trackId)
+      if (index < 0) return 'El video ya no está en esta colección.'
+      undo = { collectionId: id, track: record.tracks[index], index, previousId: record.tracks[index - 1]?.id, nextId: record.tracks[index + 1]?.id }
+      return { ...record, tracks: record.tracks.filter(track => track.id !== trackId) }
+    })
+    return result.ok && undo ? { ...result, undo } : result.ok ? { ok: false, message: 'No se pudo preparar la recuperación del video.' } : result
+  }, [change])
+  const restoreTrack = useCallback((removed: RemovedCollectionTrack): CollectionResult => change(removed.collectionId, record => {
+    if (record.archived) return 'Restaura la colección antes de recuperar el video.'
+    if (!isTrack(removed.track) || !Number.isInteger(removed.index) || removed.index < 0 || removed.index >= MAX_COLLECTION_TRACKS) return 'No se pudo recuperar el video. Revisa los datos.'
+    if (record.tracks.some(track => track.id === removed.track.id)) return 'El video ya está en la colección. No se ha duplicado.'
+    if (record.tracks.length >= MAX_COLLECTION_TRACKS) return 'La colección está completa. Quita un video antes de recuperarlo.'
+    const tracks = [...record.tracks]
+    const next = tracks.findIndex(track => track.id === removed.nextId)
+    const previous = tracks.findIndex(track => track.id === removed.previousId)
+    const index = next >= 0 ? next : previous >= 0 ? previous + 1 : Math.min(removed.index, tracks.length)
+    tracks.splice(index, 0, removed.track)
+    return { ...record, tracks }
+  }), [change])
   const moveTrack = useCallback((id: string, trackId: string, direction: -1 | 1) => change(id, record => {
     const from = record.tracks.findIndex(track => track.id === trackId)
     const to = from + direction
@@ -53,5 +75,5 @@ export function useCollections() {
     tracks.splice(to, 0, tracks.splice(from, 1)[0])
     return { ...record, tracks }
   }), [change])
-  return { collections: records.filter(item => !item.archived), archived: records.filter(item => item.archived), create, rename, archive, addTracks, removeTrack, moveTrack, importCollections }
+  return { collections: records.filter(item => !item.archived), archived: records.filter(item => item.archived), create, rename, archive, addTracks, removeTrack, restoreTrack, moveTrack, importCollections }
 }

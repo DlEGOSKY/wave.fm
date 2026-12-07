@@ -370,6 +370,11 @@ input[type=range]::-webkit-slider-thumb { margin-top: -7px; }
 
 .player-start-page { max-width: 900px; padding: 28px; }
 .collection-picker-background { display: contents; }
+.collection-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 1px solid var(--ui-border); background: var(--ui-inset); color: var(--ui-text); border-radius: 12px; padding: 16px; margin: 20px 0; }
+.collection-undo p { flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.collection-undo strong { font-weight: 500; }
+.collection-undo button { min-width: 44px; min-height: 44px; }
+.collection-undo small { flex-basis: 100%; color: var(--ui-muted); font-size: 12px; line-height: 1.8; }
 .library-tracks-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 28px 0 24px; }
 .library-tracks-heading > div { min-width: 0; }
 .library-tracks-heading h2 { font-size: clamp(25px,4vw,32px); font-weight: 600; letter-spacing: -.7px; margin: 8px 0; color: var(--ui-text); }

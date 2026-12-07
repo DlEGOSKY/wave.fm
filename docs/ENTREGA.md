@@ -252,3 +252,13 @@ Ambas listas permiten guardar videos en colecciones. Se incorporan vacíos claro
 Validación: 139 pruebas en 23 archivos y 116 casos de navegador, con los 12 recorridos nuevos en Chromium, WebKit y 320/390 px; tipos, lint, tokens y compilación comprobados. El alcance local y los criterios están en [design/LIBRARY.md](../design/LIBRARY.md). Sin dependencias ni servicios nuevos.
 
 El reintento de Figma siguió bloqueado por la cuota Starter. Los tres ajustes de botones siguen pendientes.
+
+## Recuperación y teclado de colecciones — 7 de diciembre de 2026
+
+Se añade Deshacer retirada para el último video quitado mientras se permanece en una colección. La recuperación conserva los cambios recientes de nombre, portada y otros videos; se posiciona mediante vecinos y evita duplicados, colecciones archivadas o completas. El mensaje de almacenamiento temporal se conserva. No modifica favoritos ni la cola.
+
+Se corrige el foco al crear, editar, cancelar, volver a la lista, archivar, restaurar, quitar y recuperar videos. Una modificación de otra pestaña que cierre la colección activa deja un estado explícito y foco en Tus colecciones. El detalle usa VIDEO para un único elemento.
+
+Se añadieron siete pruebas de lógica (146 en 23 archivos en total) y doce casos de navegador sobre los 116 anteriores. Tipos, lint y compilación se comprueban antes de publicar; los resultados finales se guardan en la verificación de esta entrega. El alcance y la recuperación temporal están en [design/COLLECTION-RECOVERY.md](../design/COLLECTION-RECOVERY.md).
+
+En esta sesión Figma y GitHub no figuran instalados. Se ofrecieron las integraciones, sin asumir que estén conectadas. Los tres ajustes pendientes del diseño continúan sin verificar. No se crean planes, cuentas ni servicios.

@@ -25,3 +25,5 @@ Las [pantallas de continuidad](CONTINUITY.md) añaden recuperación de selecció
 El [selector directo de colecciones](COLLECTION-PICKER.md) documenta el nuevo recorrido, sus límites locales y su verificación. Conserva la paleta y las seis portadas; su pantalla equivalente todavía no se ha creado en Figma.
 
 La [búsqueda y organización de Biblioteca](LIBRARY.md) documenta favoritos, historial, colas filtradas, teclado y verificación.
+
+La [recuperación y el foco de colecciones](COLLECTION-RECOVERY.md) documentan Deshacer retirada y los recorridos de teclado del editor.

@@ -24,3 +24,11 @@ export function isCollection(value: unknown): value is TrackCollection {
     new Set(c.tracks.map(track => track.id)).size === c.tracks.length
 }
 export type CollectionResult = { ok: true; persisted: boolean; id: string } | { ok: false; message: string }
+export interface RemovedCollectionTrack {
+  collectionId: string
+  track: Track
+  index: number
+  previousId?: string
+  nextId?: string
+}
+export type RemoveCollectionResult = (Extract<CollectionResult, { ok: true }> & { undo: RemovedCollectionTrack }) | Extract<CollectionResult, { ok: false }>
