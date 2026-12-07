@@ -264,3 +264,13 @@ Se añadieron siete pruebas de lógica (146 en 23 archivos en total) y doce caso
 Al inicio de esta sesión Figma y GitHub no figuraban instalados. El acceso Git existente permitió enviar la rama y verificar su CI público. Tras aprobar las 146 pruebas de lógica y 128 casos de navegador, main avanzó al mismo commit probado, `0cff2275c949043505f91a0a1acfa23e0066c3cc`, sin reescribir historial. No se abrió una PR porque la integración de GitHub no estaba disponible y el navegador no tenía sesión. Vercel confirmó el despliegue y se verificaron las nueve comprobaciones HTTP y la recuperación en el navegador público, sin interrumpir YouTube. Se dejó el video en pausa.
 
 Figma volvió a estar disponible y se cerró el pendiente de los tres botones: 10:496, 10:511 y 10:738 tienen 44 px y dimensionado vertical fijo. Las seis acciones principales de continuidad miden 44 px; la composición conserva 64 textos editables, 40 instancias y ningún relleno de imagen. Se revisó la captura del conjunto. No se crearon planes, cuentas ni servicios.
+
+## Revisión de sincronización de cuenta — 7 de diciembre de 2026
+
+Se prepara y publica una revisión explícita antes de combinar waves con una cuenta. Muestra subidas, descargas y eliminaciones previstas; cerrar la revisión no envía cambios. Confirmar comprueba otra vez ambas bibliotecas. Una diferencia actualiza la revisión y requiere confirmar de nuevo, también cuando el servidor devuelve cambios no previstos durante el RPC.
+
+Se vinculan las peticiones a la cuenta revisada y se descartan respuestas tardías tras cambiar de usuario o cerrar sesión. El cuerpo saliente conserva solo el contrato de waves; RLS y la migración existente siguen aplicándose. La interfaz distingue éxito persistente de guardado temporal, limita esperas, permite reintentar la cuenta y conserva ediciones locales más recientes.
+
+La lógica suma 162 pruebas en 25 archivos; la batería de navegador suma 140 casos con los doce nuevos recorridos en Chromium, WebKit y 320/390 px. La compilación de QA usa una cuenta ficticia aislada; Vercel conserva la compilación normal. El alcance se detalla en [design/ACCOUNT-SYNC.md](../design/ACCOUNT-SYNC.md). No se enviaron correos de prueba ni se añadieron cuentas, dependencias o servicios.
+
+No se considera cerrado el acceso y la sincronización con una cuenta real: sigue pendiente configurar y comprobar el correo público. Colecciones, favoritos, historial y puntos de escucha continúan locales.

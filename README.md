@@ -86,10 +86,12 @@ Sin variables públicas, Biblioteca muestra únicamente el almacenamiento local.
 ## Pruebas de navegador e integración continua
 
 ```sh
-npm run build
+npm run build:qa
 npx playwright install chromium webkit
 npm run test:e2e
 ```
+
+`build:qa` configura únicamente una cuenta ficticia en `https://wavefm-tests.invalid` para las pruebas de navegador. Los tests interceptan sus peticiones y no envían correos ni usan una cuenta real. No publiques esa compilación: para producción utiliza `npm run build`, como ya hace Vercel. El flujo de cuenta permite revisar las subidas, descargas y eliminaciones antes de confirmar; vuelve a comprobar ambas bibliotecas y conserva los cambios recientes. Las colecciones, favoritos, historial y puntos de escucha siguen siendo locales.
 
 Playwright inicia una instancia de producción aislada en `http://127.0.0.1:3010` y la detiene al terminar. Comprueba las seis fichas, filtros, guardado/recarga/borrado, ajustes compartidos, errores recuperables, checkpoints, accesibilidad con axe y anchos de 320/390 px. Chromium y WebKit son motores de prueba; la emulación no certifica móviles físicos.
 

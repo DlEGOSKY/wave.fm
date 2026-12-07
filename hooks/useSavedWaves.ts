@@ -16,7 +16,6 @@ export function useSavedWaves() {
   return { saved: records.filter(record => !record.deleted), save, remove }
 }
 export function mergeCloudLibrary(remote: SavedWave[]) {
-  const merged = mergeSavedWaves(readList(SAVED_WAVES_KEY, isSavedWave), remote)
-  writeList(SAVED_WAVES_KEY, merged)
-  return merged
+  const merged = mergeSavedWaves(remote, readList(SAVED_WAVES_KEY, isSavedWave))
+  return { records: merged, persisted: writeList(SAVED_WAVES_KEY, merged) }
 }

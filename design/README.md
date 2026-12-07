@@ -27,3 +27,5 @@ El [selector directo de colecciones](COLLECTION-PICKER.md) documenta el nuevo re
 La [búsqueda y organización de Biblioteca](LIBRARY.md) documenta favoritos, historial, colas filtradas, teclado y verificación.
 
 La [recuperación y el foco de colecciones](COLLECTION-RECOVERY.md) documentan Deshacer retirada y los recorridos de teclado del editor.
+
+La [revisión de sincronización de cuenta](ACCOUNT-SYNC.md) documenta la vista previa, las reglas de combinación, los errores y la configuración aislada de pruebas.

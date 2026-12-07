@@ -40,6 +40,11 @@ it('merges atomically and preserves deletion against an older device', async () 
   const revived = { ...document, updatedAt: 300 }
   expect(await merge([revived])).toEqual([revived])
 })
+it('keeps the existing cloud name when two active documents have the same timestamp', async () => {
+  await asUser(alice)
+  await merge([document])
+  expect(await merge([{ ...document, name: 'Otro nombre con la misma fecha' }])).toEqual([document])
+})
 it('rejects anonymous access and unauthenticated RPC calls', async () => {
   await db.exec('set role anon')
   await expect(db.query('select * from public.saved_waves')).rejects.toMatchObject({ code: '42501' })

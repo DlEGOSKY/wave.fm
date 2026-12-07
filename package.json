@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "check:deployment": "node scripts/check-deployment.mjs",
     "qa:preview": "node tests/preview-server.mjs",
-    "check:design": "node scripts/design-tokens.mjs --check"
+    "check:design": "node scripts/design-tokens.mjs --check",
+    "build:qa": "node scripts/build-qa.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

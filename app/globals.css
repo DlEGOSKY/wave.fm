@@ -370,6 +370,23 @@ input[type=range]::-webkit-slider-thumb { margin-top: -7px; }
 
 .player-start-page { max-width: 900px; padding: 28px; }
 .collection-picker-background { display: contents; }
+.library-account .eyebrow { font-size: 10px; color: var(--ui-accent); margin-top: 0; }
+.library-account-scope { padding: 12px 14px; background: var(--ui-inset); border: 1px solid var(--ui-border); border-radius: 9px; }
+.library-account-identity { overflow-wrap: anywhere; }
+.library-sync-preview { border-top: 1px solid var(--ui-border); margin-top: 22px; padding-top: 22px; }
+.library-sync-preview h3 { font-size: 22px; font-weight: 600; color: var(--ui-text); letter-spacing: -.4px; }
+.library-sync-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.library-sync-counts > div { background: var(--ui-inset); padding: 14px; border: 1px solid var(--ui-border); border-radius: 10px; }
+.library-sync-counts dt { font-size: 12px; line-height: 1.8; color: var(--ui-muted); }
+.library-sync-counts dd { font-size: 26px; font-weight: 600; color: var(--ui-text); margin-top: 6px; }
+.library-sync-changes { padding: 0; list-style: none; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; }
+.library-sync-changes > li { padding: 14px 0; border-bottom: 1px solid var(--ui-border); overflow-wrap: anywhere; }
+.library-sync-changes strong, .library-sync-changes span, .library-sync-changes small { display: block; }
+.library-sync-changes strong { font-size: 14px; font-weight: 500; color: var(--ui-text); }
+.library-sync-changes span { font-size: 12px; color: var(--ui-muted); margin-top: 6px; line-height: 1.7; }
+.library-sync-changes small { font-size: 12px; color: var(--ui-accent); margin-top: 6px; line-height: 1.7; }
+.library-sync-empty { border: 1px dashed var(--ui-border); border-radius: 10px; padding: 14px; }
+@media(max-width:760px) { .library-sync-counts { gap: 8px; }.library-sync-counts > div { padding: 12px; }.library-account .studio-actions { flex-wrap: wrap; }.library-account .studio-actions > button { max-width: 100%; } }
 .collection-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border: 1px solid var(--ui-border); background: var(--ui-inset); color: var(--ui-text); border-radius: 12px; padding: 16px; margin: 20px 0; }
 .collection-undo p { flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
 .collection-undo strong { font-weight: 500; }
