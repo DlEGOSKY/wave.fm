@@ -20,7 +20,7 @@ La revisión del 29 de noviembre se registra en [AUDIT.md](AUDIT.md), con hallaz
 La comprobación automática compara CSS y tokens versionados. Los cambios futuros en el archivo de Figma requieren una nueva revisión explícita de sus valores y principios.
 
 
-Las [pantallas de continuidad](CONTINUITY.md) añaden recuperación de selección en escritorio y móvil y tres estados de reproducción, con contenido ficticio. El documento identifica tres ajustes de botones pendientes en Figma por el límite de herramientas del plan Starter.
+Las [pantallas de continuidad](CONTINUITY.md) añaden recuperación de selección en escritorio y móvil y tres estados de reproducción, con contenido ficticio. Los tres ajustes de botones bloqueados por la cuota se resolvieron el 7 de diciembre: las seis acciones principales miden 44 px y se revisó la composición completa.
 
 El [selector directo de colecciones](COLLECTION-PICKER.md) documenta el nuevo recorrido, sus límites locales y su verificación. Conserva la paleta y las seis portadas; su pantalla equivalente todavía no se ha creado en Figma.
 

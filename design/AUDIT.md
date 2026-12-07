@@ -38,4 +38,4 @@ La guía conserva su archivo y sus permisos. No se crearon planes, cuentas ni bi
 - Revisión visual manual de Mi escucha con datos locales y de Géneros con recuperación por catálogo sin configurar.
 
 
-La guía ahora incluye [dos pantallas de continuidad y tres estados](CONTINUITY.md). Su alcance y los tres ajustes de altura pendientes por el límite de Figma están documentados; no se consideran una especificación completa de toda la app.
+La guía incluye [dos pantallas de continuidad y tres estados](CONTINUITY.md). El 7 de diciembre se corrigieron los tres ajustes de altura bloqueados por cuota: las seis acciones principales miden 44 px. Se verificaron 165 descendientes, 64 textos y 40 instancias, sin rellenos de imagen. La guía no se considera una especificación completa de toda la app.

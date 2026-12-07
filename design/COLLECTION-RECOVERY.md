@@ -22,4 +22,6 @@ La batería de lógica suma 146 pruebas en 23 archivos. Los siete casos nuevos c
 
 No se añadieron dependencias, cuentas ni servicios. Las colecciones siguen siendo locales y la recuperación no modifica favoritos ni la cola del reproductor. No se certifican altavoces ni dispositivos físicos con estas pruebas.
 
-Figma y GitHub no aparecen instalados en las integraciones actuales del chat. Se localizaron y se ofrecieron ambos para retomar el trabajo externo. Los tres botones de Figma (10:496, 10:511, 10:738) siguen pendientes: esta sesión no tiene acceso para verificar si su cuota ya se restableció. No se afirma que la pantalla de recuperación esté replicada en Figma.
+La mejora pasó las 146 pruebas de lógica y los 128 casos de navegador, también en CI. Se publicó el commit `0cff2275c949043505f91a0a1acfa23e0066c3cc` mediante un avance directo de main después de validar la rama; GitHub por terminal siguió disponible aunque no había integración ni sesión web para abrir una PR. Vercel confirmó el despliegue. La revisión pública recuperó Timecop1983 - On the Run en la segunda posición de una colección de seis videos mientras HOME - Resonance avanzaba de 31,14 a 38,47 segundos sin pausa ni reinicio. Después se dejó la reproducción en pausa; no se observaron errores de consola.
+
+Figma volvió a estar disponible durante el trabajo. Se corrigieron los nodos 10:496, 10:511 y 10:738 y se comprobaron las seis acciones principales a 44 px. El detalle está en [CONTINUITY.md](CONTINUITY.md). La pantalla de recuperación de colecciones todavía no está replicada en Figma.

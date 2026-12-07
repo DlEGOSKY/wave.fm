@@ -25,11 +25,11 @@ El registro es local y no contiene audio. La disponibilidad de cada video sigue 
 
 La revisión automática rechazó importar una captura que incluía selección y posición de escucha locales. Esa captura no se incorporó al archivo: se verificó que solo existía la guía original antes de crear las nuevas capas. Se retiró el código temporal de captura y se cerró su servidor.
 
-## Pendiente por límite de Figma
+## Botones corregidos — 7 de diciembre de 2026
 
-El servicio agotó las llamadas incluidas en Starter antes del último ajuste. Tres instancias fuente de botones conservan 100 px de altura en Figma y necesitan 44 px. Esto afecta al diseño, no a los controles de la app, que pasan las pruebas de tamaño.
+El límite de llamadas de Starter dejó tres alturas pendientes el 29 de noviembre. Tras recuperar el acceso a Figma, se corrigieron los nodos fuente 10:496, 10:511 y 10:738 a `height: 44` con `layoutSizingVertical: 'FIXED'`. Los tres devolvieron 44 px después de aplicar el cambio.
 
-Los nodos fuente pendientes son 10:496, 10:511 y 10:738. La corrección prevista es fijar `height: 44` y `layoutSizingVertical: 'FIXED'` mediante use_figma, y comprobar las seis instancias de botón principales del frame 10:521. No se contrató un plan ni se cambió la cuenta. No se afirma equivalencia exacta de píxeles ni que la guía describa todos los flujos.
+Se verificaron las seis instancias `UI / listening-play` del frame 10:521: todas miden 44 px. Se revisó la composición completa tras el ajuste. El conjunto conserva 165 descendientes: 64 textos, 35 frames, 40 instancias y 26 vectores; no hay nodos con relleno de imagen. Los textos usan Inter en sus estilos declarados; la web conserva Segoe UI. No se contrató un plan ni se cambió la cuenta. La guía sigue sin describir todos los flujos de la app ni prometer equivalencia tipográfica exacta.
 
 ## Verificación
 
